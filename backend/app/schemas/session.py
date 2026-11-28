@@ -21,6 +21,20 @@ class SessionCreate(SessionBase):
     pass
 
 
+class SessionUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    session_type: Optional[str] = None
+    session_date: Optional[date] = None
+    start_time: Optional[time] = None
+    end_time: Optional[time] = None
+    venue: Optional[str] = None
+    meeting_url: Optional[str] = None
+    joining_instructions: Optional[str] = None
+    xp_reward: Optional[int] = None
+    is_active: Optional[bool] = None
+
+
 class SessionRead(SessionBase):
     model_config = ConfigDict(from_attributes=True)
 

@@ -21,6 +21,7 @@ interface AddQuizModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreated: (quiz: QuizSummary) => void;
+  editingQuizId?: string | null;
 }
 
 const createEmptyQuestion = (orderIndex: number): AdminQuestionCreate => ({
@@ -45,20 +46,60 @@ export const AddQuizModal: React.FC<AddQuizModalProps> = ({
   isOpen,
   onClose,
   onCreated,
+  editingQuizId,
 }) => {
   const [form, setForm] = useState(INITIAL_FORM);
   const [questions, setQuestions] = useState<AdminQuestionCreate[]>([createEmptyQuestion(1)]);
   const [sessions, setSessions] = useState<EventSession[]>([]);
+  const [loadingQuiz, setLoadingQuiz] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    setError(null);
     adminService
       .getSessions()
       .then(setSessions)
       .catch(() => setSessions([]));
-  }, [isOpen]);
+
+    if (editingQuizId) {
+      setLoadingQuiz(true);
+      adminService
+        .getQuizForAdmin(editingQuizId)
+        .then((detail) => {
+          setForm({
+            session_id: detail.session_id || '',
+            title: detail.title,
+            description: detail.description || '',
+            xp_reward: detail.xp_reward,
+            pass_percentage: detail.pass_percentage,
+            allow_retakes: detail.allow_retakes,
+            max_attempts: detail.max_attempts,
+            is_active: detail.is_active,
+          });
+          setQuestions(
+            detail.questions.length > 0
+              ? detail.questions.map((q, idx) => {
+                  const padded = [...q.options];
+                  while (padded.length < 4) padded.push('');
+                  return {
+                    question_text: q.question_text,
+                    options: padded,
+                    correct_option_index: q.correct_option_index,
+                    order_index: idx + 1,
+                  };
+                })
+              : [createEmptyQuestion(1)]
+          );
+        })
+        .catch(() => setError('Failed to load quiz details for editing.'))
+        .finally(() => setLoadingQuiz(false));
+    } else {
+      setForm(INITIAL_FORM);
+      setQuestions([createEmptyQuestion(1)]);
+    }
+  }, [isOpen, editingQuizId]);
 
   if (!isOpen) return null;
 
@@ -140,7 +181,7 @@ export const AddQuizModal: React.FC<AddQuizModalProps> = ({
         };
       });
 
-      const created = await adminService.createQuiz({
+      const payload: AdminQuizCreate = {
         ...form,
         session_id: form.session_id || null,
         title: form.title.trim(),
@@ -149,14 +190,20 @@ export const AddQuizModal: React.FC<AddQuizModalProps> = ({
         pass_percentage: Number(form.pass_percentage) || 40,
         max_attempts: Number(form.max_attempts) || 1,
         questions: normalizedQuestions,
-      });
+      };
+      const saved = editingQuizId
+        ? await adminService.updateQuiz(editingQuizId, payload)
+        : await adminService.createQuiz(payload);
 
       setForm(INITIAL_FORM);
       setQuestions([createEmptyQuestion(1)]);
-      onCreated(created);
+      onCreated(saved);
       onClose();
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to create quiz. Please check your inputs.');
+      setError(
+        err.response?.data?.detail ||
+          `Failed to ${editingQuizId ? 'update' : 'create'} quiz. Please check your inputs.`
+      );
     } finally {
       setSubmitting(false);
     }
@@ -179,12 +226,24 @@ export const AddQuizModal: React.FC<AddQuizModalProps> = ({
             <HelpCircle className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold font-display text-white">Add New Quiz</h3>
+            <h3 className="text-lg font-bold font-display text-white">
+              {editingQuizId ? 'Edit Quiz & Questions' : 'Add New Quiz'}
+            </h3>
             <p className="text-xs text-slate-400 font-mono">
-              Create a technical challenge with multiple-choice questions
+              {editingQuizId
+                ? 'Modify quiz settings, questions, options, or correct answers'
+                : 'Create a technical challenge with multiple-choice questions'}
             </p>
           </div>
         </div>
+
+        {loadingQuiz ? (
+          <div className="py-12 flex flex-col items-center justify-center text-purple-400">
+            <Loader2 className="w-7 h-7 animate-spin mb-2" />
+            <span className="text-xs font-mono text-slate-400">Loading quiz content...</span>
+          </div>
+        ) : (
+        <>
 
         {error && (
           <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs font-mono flex items-center gap-2">
@@ -417,16 +476,18 @@ export const AddQuizModal: React.FC<AddQuizModalProps> = ({
             >
               {submitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Creating...
+                  <Loader2 className="w-4 h-4 animate-spin" /> {editingQuizId ? 'Saving...' : 'Creating...'}
                 </>
               ) : (
                 <>
-                  <HelpCircle className="w-4 h-4" /> Create Quiz
+                  <HelpCircle className="w-4 h-4" /> {editingQuizId ? 'Save Changes' : 'Create Quiz'}
                 </>
               )}
             </button>
           </div>
         </form>
+        </>
+        )}
       </div>
     </div>
   );
