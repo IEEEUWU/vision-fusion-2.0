@@ -61,6 +61,16 @@ class QuizSubmission(BaseModel):
     answers: dict[str, int]
 
 
+# Quiz Result Question Review (returned ONLY after submission)
+class QuestionReviewItem(BaseModel):
+    question_id: str
+    question_text: str
+    options: List[str]
+    selected_option_index: Optional[int] = None
+    correct_option_index: int
+    is_correct: bool
+
+
 # Quiz Result Response
 class QuizResultResponse(BaseModel):
     quiz_id: str
@@ -77,4 +87,5 @@ class QuizResultResponse(BaseModel):
     is_certificate_eligible: bool
     message: str
     attempt_id: str
+    question_results: List[QuestionReviewItem] = []
 
