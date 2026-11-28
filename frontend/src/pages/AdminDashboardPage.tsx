@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Navbar } from '../components/common/Navbar';
 import { Footer } from '../components/common/Footer';
+import { AddSessionModal } from '../components/events/AddSessionModal';
 import {
   adminService,
   type AdminStats,
@@ -12,6 +13,7 @@ import {
   Shield,
   Users,
   UserPlus,
+  CalendarPlus,
   Calendar,
   CheckCircle2,
   HelpCircle,
@@ -73,6 +75,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Add Student Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isAddSessionModalOpen, setIsAddSessionModalOpen] = useState(false);
   const [addForm, setAddForm] = useState<AdminUserCreate>({
     full_name: '',
     email: '',
@@ -385,6 +388,15 @@ export const AdminDashboardPage: React.FC = () => {
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Enroll New Student</span>
+              </button>
+
+              {/* Add Session Action */}
+              <button
+                onClick={() => setIsAddSessionModalOpen(true)}
+                className="px-4 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500/25 hover:border-cyan-400 text-cyan-300 font-bold text-xs font-mono flex items-center gap-2 transition-all cursor-pointer"
+              >
+                <CalendarPlus className="w-4 h-4" />
+                <span>Add New Session</span>
               </button>
 
               {/* Export CSV */}
@@ -1438,6 +1450,15 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
           </div>
         )}
+
+        <AddSessionModal
+          isOpen={isAddSessionModalOpen}
+          onClose={() => setIsAddSessionModalOpen(false)}
+          onCreated={(created) => {
+            showToast('success', `Session '${created.title}' created!`);
+            adminService.getStats().then(setStats).catch(() => {});
+          }}
+        />
       </main>
 
       <Footer />
