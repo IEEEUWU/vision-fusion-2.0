@@ -49,3 +49,12 @@ class UserProgressRead(UserRead):
     xp_to_next_stage: int
     next_stage_title: str
     is_certificate_eligible: bool
+
+
+# Self-Service Profile Update Request
+class UserProfileUpdate(BaseModel):
+    full_name: Optional[str] = Field(None, min_length=2, max_length=100)
+    university: Optional[str] = Field(None, max_length=150)
+    student_id: Optional[str] = Field(None, max_length=50)
+    current_password: Optional[str] = None
+    new_password: Optional[str] = Field(None, min_length=6, max_length=72)

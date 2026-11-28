@@ -14,6 +14,7 @@ import {
   LogIn,
   UserPlus,
   Zap,
+  User,
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -28,6 +29,7 @@ export const Navbar: React.FC = () => {
     { label: 'Quizzes', path: '/quizzes', icon: HelpCircle, public: false },
     { label: 'Leaderboard', path: '/leaderboard', icon: Trophy, public: true },
     { label: 'Certificate', path: '/certificate', icon: Award, public: false },
+    { label: 'Profile', path: '/profile', icon: User, public: false },
   ];
 
   const filteredLinks = navLinks.filter(
@@ -103,14 +105,18 @@ export const Navbar: React.FC = () => {
                   <Zap className="w-3 h-3 text-cyan-400" />
                   {user.total_xp} XP
                 </div>
-                <div className="hidden lg:flex flex-col text-right">
+                <Link
+                  to="/profile"
+                  className="hidden lg:flex flex-col text-right hover:opacity-80 transition-opacity"
+                  title="Edit Profile"
+                >
                   <span className="text-xs font-semibold text-slate-200 truncate max-w-[120px]">
                     {user.full_name}
                   </span>
                   <span className="text-[10px] text-slate-400 font-mono">
                     {user.character_stage}
                   </span>
-                </div>
+                </Link>
               </div>
 
               {/* Logout Button */}

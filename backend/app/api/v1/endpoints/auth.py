@@ -2,7 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate, UserLogin, Token, UserRead, UserProgressRead
+from app.schemas.user import (
+    UserCreate,
+    UserLogin,
+    Token,
+    UserRead,
+    UserProgressRead,
+    UserProfileUpdate,
+)
 from app.core.security import verify_password, get_password_hash, create_access_token
 from app.core.gamification_config import calculate_character_stage
 from app.core.config import settings
@@ -84,28 +91,23 @@ def login(login_in: UserLogin, db: Session = Depends(get_db)):
     }
 
 
-@router.get("/me", response_model=UserProgressRead)
-def get_current_user_profile(
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    """Fetch authenticated user profile with real-time character progression metrics."""
+def _build_user_progress_response(user: User) -> dict:
+    """Build UserProgressRead payload from a User ORM instance."""
     stage_info = calculate_character_stage(
-        current_xp=current_user.total_xp,
+        current_xp=user.total_xp,
         total_possible_xp=settings.TOTAL_POSSIBLE_XP
     )
-
     return {
-        "id": current_user.id,
-        "full_name": current_user.full_name,
-        "email": current_user.email,
-        "university": current_user.university,
-        "student_id": current_user.student_id,
-        "role": current_user.role,
-        "total_xp": current_user.total_xp,
-        "character_stage": current_user.character_stage,
-        "is_active": current_user.is_active,
-        "created_at": current_user.created_at,
+        "id": user.id,
+        "full_name": user.full_name,
+        "email": user.email,
+        "university": user.university,
+        "student_id": user.student_id,
+        "role": user.role,
+        "total_xp": user.total_xp,
+        "character_stage": user.character_stage,
+        "is_active": user.is_active,
+        "created_at": user.created_at,
         "stage_slug": stage_info["stage_slug"],
         "stage_progress_percent": stage_info["stage_progress_percent"],
         "overall_percent": stage_info["overall_percent"],
@@ -113,4 +115,50 @@ def get_current_user_profile(
         "next_stage_title": stage_info["next_stage_title"],
         "is_certificate_eligible": stage_info["is_certificate_eligible"],
     }
+
+
+@router.get("/me", response_model=UserProgressRead)
+def get_current_user_profile(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Fetch authenticated user profile with real-time character progression metrics."""
+    return _build_user_progress_response(current_user)
+
+
+@router.put("/me", response_model=UserProgressRead)
+def update_current_user_profile(
+    profile_in: UserProfileUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Allow authenticated users to update their profile details (used on certificates) and password."""
+    if profile_in.full_name is not None:
+        cleaned_name = profile_in.full_name.strip()
+        if len(cleaned_name) < 2:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Full name must be at least 2 characters.",
+            )
+        current_user.full_name = cleaned_name
+
+    if profile_in.university is not None:
+        current_user.university = profile_in.university.strip() or "Uva Wellassa University"
+
+    if profile_in.student_id is not None:
+        current_user.student_id = profile_in.student_id.strip() or None
+
+    if profile_in.new_password:
+        if not profile_in.current_password or not verify_password(
+            profile_in.current_password, current_user.password_hash
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Current password is incorrect.",
+            )
+        current_user.password_hash = get_password_hash(profile_in.new_password)
+
+    db.commit()
+    db.refresh(current_user)
+    return _build_user_progress_response(current_user)
 

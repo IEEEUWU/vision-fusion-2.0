@@ -11,6 +11,7 @@ import { QuizzesPage } from './pages/QuizzesPage';
 import { CertificatePage } from './pages/CertificatePage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { ProfilePage } from './pages/ProfilePage';
 
 export const App: React.FC = () => {
   return (
@@ -46,6 +47,14 @@ export const App: React.FC = () => {
             }
           />
           <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/admin"
             element={
