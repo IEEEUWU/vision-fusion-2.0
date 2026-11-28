@@ -26,7 +26,7 @@ from app.schemas.admin import (
     AdminUserUpdate,
 )
 from app.schemas.session import SessionCreate, SessionRead
-from app.schemas.quiz import QuizCreate, QuizSummary
+from app.schemas.quiz import QuizCreate, QuizSummary, QuestionCreate, QuestionRead
 
 router = APIRouter()
 
@@ -559,5 +559,58 @@ def delete_quiz(
     db.delete(target)
     db.commit()
     return {"success": True, "message": f"Quiz '{target.title}' deleted."}
+
+
+@router.post("/quizzes/{quiz_id}/questions", response_model=QuestionRead, status_code=status.HTTP_201_CREATED)
+def add_question_to_quiz(
+    quiz_id: str,
+    question_in: QuestionCreate,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """Add a new multiple-choice question with its correct answer to an existing quiz."""
+    quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
+    if not quiz:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quiz not found.",
+        )
+
+    cleaned_opts = [o.strip() for o in question_in.options if o.strip()]
+    if not question_in.question_text.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Question text cannot be empty.",
+        )
+    if len(cleaned_opts) < 2:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Question must have at least 2 non-empty options.",
+        )
+    if question_in.correct_option_index < 0 or question_in.correct_option_index >= len(cleaned_opts):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid correct_option_index.",
+        )
+
+    existing_count = db.query(Question).filter(Question.quiz_id == quiz_id).count()
+    question_obj = Question(
+        quiz_id=quiz_id,
+        question_text=question_in.question_text.strip(),
+        correct_option_index=question_in.correct_option_index,
+        order_index=question_in.order_index if question_in.order_index else existing_count + 1,
+    )
+    question_obj.options = cleaned_opts
+    db.add(question_obj)
+    db.commit()
+    db.refresh(question_obj)
+
+    return QuestionRead(
+        id=question_obj.id,
+        quiz_id=question_obj.quiz_id,
+        question_text=question_obj.question_text,
+        options=question_obj.options,
+        order_index=question_obj.order_index,
+    )
 
 
