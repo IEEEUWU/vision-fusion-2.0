@@ -1,6 +1,6 @@
 import apiClient from './api';
 import type { EventSession } from '../types/event';
-import type { QuizSummary } from '../types/quiz';
+import type { QuizSummary, Question } from '../types/quiz';
 
 export interface AdminStats {
   total_students: number;
@@ -147,6 +147,11 @@ export const adminService = {
 
   async deleteQuiz(quizId: string): Promise<{ success: boolean; message: string }> {
     const res = await apiClient.delete<{ success: boolean; message: string }>(`/admin/quizzes/${quizId}`);
+    return res.data;
+  },
+
+  async addQuestionToQuiz(quizId: string, data: AdminQuestionCreate): Promise<Question> {
+    const res = await apiClient.post<Question>(`/admin/quizzes/${quizId}/questions`, data);
     return res.data;
   },
 };

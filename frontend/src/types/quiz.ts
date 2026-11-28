@@ -25,6 +25,15 @@ export interface QuizDetail extends QuizSummary {
   questions: Question[];
 }
 
+export interface QuestionReviewItem {
+  question_id: string;
+  question_text: string;
+  options: string[];
+  selected_option_index: number | null;
+  correct_option_index: number;
+  is_correct: boolean;
+}
+
 export interface QuizResult {
   quiz_id: string;
   quiz_title: string;
@@ -40,5 +49,6 @@ export interface QuizResult {
   is_certificate_eligible: boolean;
   message: string;
   attempt_id: string;
+  question_results?: QuestionReviewItem[];
 }
 

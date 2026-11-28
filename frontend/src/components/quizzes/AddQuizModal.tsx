@@ -372,7 +372,7 @@ export const AddQuizModal: React.FC<AddQuizModalProps> = ({
                           type="text"
                           value={opt}
                           onChange={(e) => updateOption(qIdx, oIdx, e.target.value)}
-                          placeholder={`Option ${oIdx + 1}${isCorrect ? ' (Correct)' : ''}`}
+                          placeholder={`Option ${String.fromCharCode(65 + oIdx)}${isCorrect ? ' (Correct)' : ''}`}
                           className={`w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border text-xs text-white focus:outline-none font-sans ${
                             isCorrect ? 'border-emerald-500/50' : 'border-slate-700 focus:border-purple-500'
                           }`}
@@ -380,6 +380,23 @@ export const AddQuizModal: React.FC<AddQuizModalProps> = ({
                       </div>
                     );
                   })}
+                </div>
+
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-[11px] font-mono text-emerald-300">
+                    Correct Answer:
+                  </span>
+                  <select
+                    value={q.correct_option_index}
+                    onChange={(e) => updateQuestion(qIdx, { correct_option_index: Number(e.target.value) })}
+                    className="px-2.5 py-1 rounded-lg bg-slate-900 border border-emerald-500/40 text-xs font-mono text-emerald-300 focus:outline-none cursor-pointer"
+                  >
+                    {q.options.map((opt, oIdx) => (
+                      <option key={oIdx} value={oIdx}>
+                        Option {String.fromCharCode(65 + oIdx)}{opt.trim() ? `: ${opt.trim().slice(0, 30)}` : ''}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             ))}
