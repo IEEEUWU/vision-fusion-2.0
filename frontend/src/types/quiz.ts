@@ -25,6 +25,17 @@ export interface QuizDetail extends QuizSummary {
   questions: Question[];
 }
 
+export interface AdminQuestionRead extends Question {
+  correct_option_index: number;
+}
+
+export interface AdminQuizDetail extends QuizSummary {
+  allow_retakes: boolean;
+  max_attempts: number;
+  is_active: boolean;
+  questions: AdminQuestionRead[];
+}
+
 export interface QuestionReviewItem {
   question_id: string;
   question_text: string;

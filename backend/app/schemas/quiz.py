@@ -21,6 +21,10 @@ class QuestionCreate(BaseModel):
     order_index: int = 0
 
 
+class AdminQuestionRead(QuestionRead):
+    correct_option_index: int
+
+
 class QuizCreate(BaseModel):
     session_id: Optional[str] = None
     title: str
@@ -31,6 +35,18 @@ class QuizCreate(BaseModel):
     max_attempts: int = 10
     is_active: bool = True
     questions: List[QuestionCreate]
+
+
+class QuizUpdate(BaseModel):
+    session_id: Optional[str] = None
+    title: Optional[str] = None
+    description: Optional[str] = None
+    xp_reward: Optional[int] = None
+    pass_percentage: Optional[int] = None
+    allow_retakes: Optional[bool] = None
+    max_attempts: Optional[int] = None
+    is_active: Optional[bool] = None
+    questions: Optional[List[QuestionCreate]] = None
 
 
 # Quiz Summary for Listing
@@ -54,6 +70,13 @@ class QuizSummary(BaseModel):
 # Detailed Quiz View with Questions
 class QuizDetail(QuizSummary):
     questions: List[QuestionRead] = []
+
+
+class AdminQuizDetail(QuizSummary):
+    allow_retakes: bool = True
+    max_attempts: int = 10
+    is_active: bool = True
+    questions: List[AdminQuestionRead] = []
 
 
 # Quiz Submission Request Payload: { "answers": { "<question_id>": selected_index } }

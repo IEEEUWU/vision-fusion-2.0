@@ -22,7 +22,8 @@ import {
   AlertCircle,
   LogIn,
   Check,
-  Shield
+  Shield,
+  Edit2
 } from 'lucide-react';
 
 export const EventsPage: React.FC = () => {
@@ -32,6 +33,7 @@ export const EventsPage: React.FC = () => {
   const [filter, setFilter] = useState<'ALL' | 'PHYSICAL' | 'ONLINE'>('ALL');
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [isAddSessionModalOpen, setIsAddSessionModalOpen] = useState(false);
+  const [editingSession, setEditingSession] = useState<EventSession | null>(null);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const fetchSessions = async () => {
@@ -175,7 +177,10 @@ export const EventsPage: React.FC = () => {
             {user?.role === 'ADMIN' && (
               <button
                 type="button"
-                onClick={() => setIsAddSessionModalOpen(true)}
+                onClick={() => {
+                  setEditingSession(null);
+                  setIsAddSessionModalOpen(true);
+                }}
                 className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-slate-950 font-bold text-xs font-mono flex items-center gap-2 transition-all cursor-pointer shadow-glow-cyan"
               >
                 <CalendarPlus className="w-4 h-4" />
@@ -274,8 +279,20 @@ export const EventsPage: React.FC = () => {
                   {/* Action / Participation Button */}
                   <div className="pt-3">
                     {user?.role === 'ADMIN' ? (
-                      <div className="w-full py-2.5 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-mono font-medium flex items-center justify-center gap-1.5 shadow-glow-purple">
-                        <Shield className="w-3.5 h-3.5 text-purple-400" /> Admin Preview Mode
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 py-2.5 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-mono font-medium flex items-center justify-center gap-1.5 shadow-glow-purple">
+                          <Shield className="w-3.5 h-3.5 text-purple-400" /> Admin Preview
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingSession(session);
+                            setIsAddSessionModalOpen(true);
+                          }}
+                          className="py-2.5 px-3 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" /> Edit
+                        </button>
                       </div>
                     ) : session.has_participated ? (
                       <div className="w-full py-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold flex items-center justify-center gap-1.5 shadow-glow-emerald">
@@ -314,15 +331,31 @@ export const EventsPage: React.FC = () => {
 
         <AddSessionModal
           isOpen={isAddSessionModalOpen}
-          onClose={() => setIsAddSessionModalOpen(false)}
-          onCreated={(created) => {
-            if (created.is_active) {
-              setSessions((prev) => [...prev, created]);
+          editingSession={editingSession}
+          onClose={() => {
+            setIsAddSessionModalOpen(false);
+            setEditingSession(null);
+          }}
+          onCreated={(saved) => {
+            if (editingSession) {
+              setSessions((prev) =>
+                saved.is_active
+                  ? prev.map((s) => (s.id === saved.id ? saved : s))
+                  : prev.filter((s) => s.id !== saved.id)
+              );
+              setNotification({
+                type: 'success',
+                message: `Session "${saved.title}" has been updated.`,
+              });
+            } else {
+              if (saved.is_active) {
+                setSessions((prev) => [...prev, saved]);
+              }
+              setNotification({
+                type: 'success',
+                message: `Session "${saved.title}" has been created and added to the schedule.`,
+              });
             }
-            setNotification({
-              type: 'success',
-              message: `Session "${created.title}" has been created and added to the schedule.`,
-            });
           }}
         />
       </main>

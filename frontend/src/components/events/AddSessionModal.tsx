@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { adminService, type AdminSessionCreate } from '../../services/adminService';
 import type { EventSession } from '../../types/event';
 import {
@@ -17,6 +17,7 @@ interface AddSessionModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreated: (session: EventSession) => void;
+  editingSession?: EventSession | null;
 }
 
 const INITIAL_FORM: AdminSessionCreate = {
@@ -37,10 +38,33 @@ export const AddSessionModal: React.FC<AddSessionModalProps> = ({
   isOpen,
   onClose,
   onCreated,
+  editingSession,
 }) => {
   const [form, setForm] = useState<AdminSessionCreate>(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setError(null);
+    if (editingSession) {
+      setForm({
+        title: editingSession.title,
+        description: editingSession.description || '',
+        session_type: editingSession.session_type,
+        session_date: editingSession.session_date,
+        start_time: editingSession.start_time.slice(0, 5),
+        end_time: editingSession.end_time.slice(0, 5),
+        venue: editingSession.venue || '',
+        meeting_url: editingSession.meeting_url || '',
+        joining_instructions: editingSession.joining_instructions || '',
+        xp_reward: editingSession.xp_reward,
+        is_active: editingSession.is_active,
+      });
+    } else {
+      setForm(INITIAL_FORM);
+    }
+  }, [isOpen, editingSession]);
 
   if (!isOpen) return null;
 
@@ -63,7 +87,7 @@ export const AddSessionModal: React.FC<AddSessionModalProps> = ({
     setError(null);
 
     try {
-      const created = await adminService.createSession({
+      const payload: AdminSessionCreate = {
         ...form,
         title: form.title.trim(),
         description: form.description?.trim() || undefined,
@@ -72,12 +96,18 @@ export const AddSessionModal: React.FC<AddSessionModalProps> = ({
         joining_instructions:
           form.session_type === 'ONLINE' ? form.joining_instructions?.trim() || undefined : undefined,
         xp_reward: Number(form.xp_reward) || 0,
-      });
+      };
+      const saved = editingSession
+        ? await adminService.updateSession(editingSession.id, payload)
+        : await adminService.createSession(payload);
       setForm(INITIAL_FORM);
-      onCreated(created);
+      onCreated(saved);
       onClose();
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to create session. Please check your inputs.');
+      setError(
+        err.response?.data?.detail ||
+          `Failed to ${editingSession ? 'update' : 'create'} session. Please check your inputs.`
+      );
     } finally {
       setSubmitting(false);
     }
@@ -100,9 +130,13 @@ export const AddSessionModal: React.FC<AddSessionModalProps> = ({
             <CalendarPlus className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold font-display text-white">Add New Event Session</h3>
+            <h3 className="text-lg font-bold font-display text-white">
+              {editingSession ? 'Edit Event Session' : 'Add New Event Session'}
+            </h3>
             <p className="text-xs text-slate-400 font-mono">
-              Create a physical or online session for Tech Career Week
+              {editingSession
+                ? 'Update event schedule, venue, or XP settings'
+                : 'Create a physical or online session for Tech Career Week'}
             </p>
           </div>
         </div>
@@ -306,11 +340,11 @@ export const AddSessionModal: React.FC<AddSessionModalProps> = ({
             >
               {submitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Creating...
+                  <Loader2 className="w-4 h-4 animate-spin" /> {editingSession ? 'Saving...' : 'Creating...'}
                 </>
               ) : (
                 <>
-                  <CalendarPlus className="w-4 h-4" /> Create Session
+                  <CalendarPlus className="w-4 h-4" /> {editingSession ? 'Save Changes' : 'Create Session'}
                 </>
               )}
             </button>

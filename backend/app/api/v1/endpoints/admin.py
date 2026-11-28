@@ -25,8 +25,16 @@ from app.schemas.admin import (
     AdminUserCreate,
     AdminUserUpdate,
 )
-from app.schemas.session import SessionCreate, SessionRead
-from app.schemas.quiz import QuizCreate, QuizSummary, QuestionCreate, QuestionRead
+from app.schemas.session import SessionCreate, SessionUpdate, SessionRead
+from app.schemas.quiz import (
+    QuizCreate,
+    QuizUpdate,
+    QuizSummary,
+    AdminQuizDetail,
+    AdminQuestionRead,
+    QuestionCreate,
+    QuestionRead,
+)
 
 router = APIRouter()
 
@@ -437,6 +445,58 @@ def create_session(
     return new_session
 
 
+@router.put("/sessions/{session_id}", response_model=SessionRead)
+def update_session(
+    session_id: str,
+    session_in: SessionUpdate,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """Update an existing event session."""
+    target = db.query(EventSession).filter(EventSession.id == session_id).first()
+    if not target:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Session not found.",
+        )
+
+    if session_in.title is not None:
+        if not session_in.title.strip():
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Title cannot be empty.")
+        target.title = session_in.title.strip()
+    if session_in.description is not None:
+        target.description = session_in.description.strip() or None
+    if session_in.session_type is not None:
+        st = session_in.session_type.strip().upper()
+        if st not in ("PHYSICAL", "ONLINE"):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="session_type must be 'PHYSICAL' or 'ONLINE'.")
+        target.session_type = st
+    if session_in.session_date is not None:
+        target.session_date = session_in.session_date
+    if session_in.start_time is not None:
+        target.start_time = session_in.start_time
+    if session_in.end_time is not None:
+        target.end_time = session_in.end_time
+
+    if target.end_time <= target.start_time:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="End time must be after start time.")
+
+    if session_in.venue is not None:
+        target.venue = session_in.venue.strip() or None
+    if session_in.meeting_url is not None:
+        target.meeting_url = session_in.meeting_url.strip() or None
+    if session_in.joining_instructions is not None:
+        target.joining_instructions = session_in.joining_instructions.strip() or None
+    if session_in.xp_reward is not None:
+        target.xp_reward = max(0, session_in.xp_reward)
+    if session_in.is_active is not None:
+        target.is_active = session_in.is_active
+
+    db.commit()
+    db.refresh(target)
+    return target
+
+
 @router.delete("/sessions/{session_id}")
 def delete_session(
     session_id: str,
@@ -611,6 +671,128 @@ def add_question_to_quiz(
         question_text=question_obj.question_text,
         options=question_obj.options,
         order_index=question_obj.order_index,
+    )
+
+
+@router.get("/quizzes/{quiz_id}", response_model=AdminQuizDetail)
+def get_quiz_for_admin(
+    quiz_id: str,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """Retrieve full quiz details including correct answers for admin editing."""
+    quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
+    if not quiz:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz not found.")
+
+    questions = (
+        db.query(Question)
+        .filter(Question.quiz_id == quiz_id)
+        .order_by(Question.order_index.asc())
+        .all()
+    )
+
+    return AdminQuizDetail(
+        id=quiz.id,
+        session_id=quiz.session_id,
+        title=quiz.title,
+        description=quiz.description,
+        xp_reward=quiz.xp_reward,
+        pass_percentage=quiz.pass_percentage,
+        total_questions=len(questions),
+        allow_retakes=quiz.allow_retakes,
+        max_attempts=quiz.max_attempts,
+        is_active=quiz.is_active,
+        questions=[
+            AdminQuestionRead(
+                id=q.id,
+                quiz_id=q.quiz_id,
+                question_text=q.question_text,
+                options=q.options,
+                order_index=q.order_index,
+                correct_option_index=q.correct_option_index,
+            )
+            for q in questions
+        ],
+    )
+
+
+@router.put("/quizzes/{quiz_id}", response_model=QuizSummary)
+def update_quiz(
+    quiz_id: str,
+    quiz_in: QuizUpdate,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """Update quiz metadata and optionally replace its questions."""
+    quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
+    if not quiz:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz not found.")
+
+    if quiz_in.title is not None:
+        if not quiz_in.title.strip():
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Quiz title cannot be empty.")
+        quiz.title = quiz_in.title.strip()
+    if quiz_in.description is not None:
+        quiz.description = quiz_in.description.strip() or None
+    if quiz_in.session_id is not None:
+        if quiz_in.session_id:
+            session_obj = db.query(EventSession).filter(EventSession.id == quiz_in.session_id).first()
+            if not session_obj:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Linked event session not found.")
+            quiz.session_id = quiz_in.session_id
+        else:
+            quiz.session_id = None
+    if quiz_in.xp_reward is not None:
+        quiz.xp_reward = max(0, quiz_in.xp_reward)
+    if quiz_in.pass_percentage is not None:
+        quiz.pass_percentage = max(1, min(100, quiz_in.pass_percentage))
+    if quiz_in.allow_retakes is not None:
+        quiz.allow_retakes = quiz_in.allow_retakes
+    if quiz_in.max_attempts is not None:
+        quiz.max_attempts = max(1, quiz_in.max_attempts)
+    if quiz_in.is_active is not None:
+        quiz.is_active = quiz_in.is_active
+
+    if quiz_in.questions is not None:
+        if len(quiz_in.questions) == 0:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="At least one question is required.")
+        for idx, q in enumerate(quiz_in.questions):
+            cleaned_opts = [o.strip() for o in q.options if o.strip()]
+            if not q.question_text.strip():
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Question {idx + 1} text cannot be empty.")
+            if len(cleaned_opts) < 2:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Question {idx + 1} must have at least 2 options.")
+            if q.correct_option_index < 0 or q.correct_option_index >= len(cleaned_opts):
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Question {idx + 1} has an invalid correct_option_index.")
+
+        db.query(Question).filter(Question.quiz_id == quiz_id).delete()
+        for idx, q in enumerate(quiz_in.questions):
+            cleaned_opts = [o.strip() for o in q.options if o.strip()]
+            question_obj = Question(
+                quiz_id=quiz.id,
+                question_text=q.question_text.strip(),
+                correct_option_index=q.correct_option_index,
+                order_index=q.order_index if q.order_index else idx + 1,
+            )
+            question_obj.options = cleaned_opts
+            db.add(question_obj)
+
+    db.commit()
+    db.refresh(quiz)
+
+    total_q = db.query(Question).filter(Question.quiz_id == quiz.id).count()
+    return QuizSummary(
+        id=quiz.id,
+        session_id=quiz.session_id,
+        title=quiz.title,
+        description=quiz.description,
+        xp_reward=quiz.xp_reward,
+        pass_percentage=quiz.pass_percentage,
+        total_questions=total_q,
+        is_completed=False,
+        has_passed=False,
+        xp_earned=0,
     )
 
 
