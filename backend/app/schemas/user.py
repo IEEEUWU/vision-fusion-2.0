@@ -49,3 +49,30 @@ class UserProgressRead(UserRead):
     xp_to_next_stage: int
     next_stage_title: str
     is_certificate_eligible: bool
+
+
+# Forgot Password Request
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+# Forgot Password Response
+class ForgotPasswordResponse(BaseModel):
+    message: str
+    email: str
+    reset_token: str
+    verification_code: str
+
+
+# Reset Password Request
+class ResetPasswordRequest(BaseModel):
+    email: EmailStr
+    reset_token: str
+    verification_code: str = Field(..., min_length=6, max_length=6)
+    new_password: str = Field(..., min_length=6, max_length=72)
+
+
+# Reset Password Response
+class ResetPasswordResponse(BaseModel):
+    success: bool
+    message: str

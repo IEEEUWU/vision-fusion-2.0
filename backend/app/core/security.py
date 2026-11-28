@@ -51,3 +51,28 @@ def decode_access_token(token: str) -> Optional[dict]:
         return payload
     except Exception:
         return None
+
+
+def create_password_reset_token(email: str, code: str) -> str:
+    """Generate signed JWT for password reset verification with 15-minute validity."""
+    expire = datetime.now(timezone.utc) + timedelta(minutes=15)
+    to_encode = {
+        "exp": expire,
+        "sub": email.lower().strip(),
+        "code": code.strip(),
+        "type": "password_reset",
+    }
+    return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+
+
+def verify_password_reset_token(token: str, code: str) -> Optional[str]:
+    """Verify reset token and matching code; returns user email if valid."""
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        if payload.get("type") != "password_reset":
+            return None
+        if payload.get("code") != code.strip():
+            return None
+        return payload.get("sub")
+    except Exception:
+        return None

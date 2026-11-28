@@ -39,3 +39,26 @@ export interface RegisterPayload {
   student_id?: string;
 }
 
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ForgotPasswordResponse {
+  message: string;
+  email: string;
+  reset_token: string;
+  verification_code: string;
+}
+
+export interface ResetPasswordPayload {
+  email: string;
+  reset_token: string;
+  verification_code: string;
+  new_password: string;
+}
+
+export interface ResetPasswordResponse {
+  success: boolean;
+  message: string;
+}
+

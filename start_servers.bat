@@ -15,9 +15,9 @@ if not exist "frontend\node_modules" (
     call setup.bat
 )
 
-start "Vision Fusion 2.0 - Backend (FastAPI)" cmd /k "cd /d %~dp0backend && venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload"
+start "Vision Fusion 2.0 - Backend (FastAPI)" cmd /k "cd /d "%~dp0backend" && venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload"
 
-start "Vision Fusion 2.0 - Frontend (Vite)" cmd /k "cd /d %~dp0frontend && npm run dev"
+start "Vision Fusion 2.0 - Frontend (Vite)" cmd /k "cd /d "%~dp0frontend" && npm run dev"
 
 echo.
 echo ===================================================

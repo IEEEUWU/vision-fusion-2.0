@@ -1,12 +1,32 @@
+import logging
+import secrets
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate, UserLogin, Token, UserRead, UserProgressRead
-from app.core.security import verify_password, get_password_hash, create_access_token
+from app.schemas.user import (
+    UserCreate,
+    UserLogin,
+    Token,
+    UserRead,
+    UserProgressRead,
+    ForgotPasswordRequest,
+    ForgotPasswordResponse,
+    ResetPasswordRequest,
+    ResetPasswordResponse,
+)
+from app.core.security import (
+    verify_password,
+    get_password_hash,
+    create_access_token,
+    create_password_reset_token,
+    verify_password_reset_token,
+)
 from app.core.gamification_config import calculate_character_stage
 from app.core.config import settings
 from app.api.deps import get_current_user
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -113,4 +133,72 @@ def get_current_user_profile(
         "next_stage_title": stage_info["next_stage_title"],
         "is_certificate_eligible": stage_info["is_certificate_eligible"],
     }
+
+
+@router.post("/forgot-password", response_model=ForgotPasswordResponse)
+def forgot_password(req: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    """Generate a 6-digit verification code and secure token for password recovery."""
+    target_email = req.email.lower().strip()
+    user = db.query(User).filter(User.email == target_email).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No registered operative found with this email address.",
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This operative account has been suspended. Please contact event administrators.",
+        )
+
+    # Generate secure 6-digit verification code
+    code = f"{secrets.randbelow(900000) + 100000}"
+    reset_token = create_password_reset_token(email=user.email, code=code)
+
+    logger.info(f"Password reset code generated for {user.email}: {code}")
+
+    return ForgotPasswordResponse(
+        message="A 6-digit password verification code has been issued.",
+        email=user.email,
+        reset_token=reset_token,
+        verification_code=code,
+    )
+
+
+@router.post("/reset-password", response_model=ResetPasswordResponse)
+def reset_password(req: ResetPasswordRequest, db: Session = Depends(get_db)):
+    """Verify reset token and update user password securely."""
+    target_email = req.email.lower().strip()
+    verified_email = verify_password_reset_token(req.reset_token, req.verification_code)
+
+    if not verified_email or verified_email != target_email:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid, mismatched, or expired verification code. Please request a new code.",
+        )
+
+    user = db.query(User).filter(User.email == target_email).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User account not found.",
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="User account is deactivated.",
+        )
+
+    # Hash new password
+    user.password_hash = get_password_hash(req.new_password)
+    db.commit()
+
+    logger.info(f"Password successfully reset for user {user.email}")
+
+    return ResetPasswordResponse(
+        success=True,
+        message="Your password has been successfully reset! You can now log in with your new password.",
+    )
 
