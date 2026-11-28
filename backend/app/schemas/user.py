@@ -27,6 +27,7 @@ class UserRead(BaseModel):
     email: str
     university: Optional[str]
     student_id: Optional[str]
+    profile_picture: Optional[str] = None
     role: str
     total_xp: int
     character_stage: str
@@ -56,5 +57,6 @@ class UserProfileUpdate(BaseModel):
     full_name: Optional[str] = Field(None, min_length=2, max_length=100)
     university: Optional[str] = Field(None, max_length=150)
     student_id: Optional[str] = Field(None, max_length=50)
+    profile_picture: Optional[str] = None
     current_password: Optional[str] = None
     new_password: Optional[str] = Field(None, min_length=6, max_length=72)

@@ -15,6 +15,8 @@ import {
   AlertTriangle,
   Loader2,
   Sparkles,
+  Camera,
+  Trash2,
 } from 'lucide-react';
 
 export const ProfilePage: React.FC = () => {
@@ -23,6 +25,7 @@ export const ProfilePage: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [university, setUniversity] = useState('');
   const [studentId, setStudentId] = useState('');
+  const [profilePicture, setProfilePicture] = useState('');
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -36,8 +39,44 @@ export const ProfilePage: React.FC = () => {
       setFullName(user.full_name || '');
       setUniversity(user.university || 'Uva Wellassa University');
       setStudentId(user.student_id || '');
+      setProfilePicture(user.profile_picture || '');
     }
   }, [user]);
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setStatusMsg({ type: 'error', text: 'Please select a valid image file (PNG, JPG, WebP).' });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // Center-crop to square
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        setProfilePicture(dataUrl);
+        setStatusMsg(null);
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,6 +108,7 @@ export const ProfilePage: React.FC = () => {
         full_name: fullName.trim(),
         university: university.trim() || 'Uva Wellassa University',
         student_id: studentId.trim(),
+        profile_picture: profilePicture,
         ...(newPassword ? { current_password: currentPassword, new_password: newPassword } : {}),
       });
       await refreshUser();
@@ -111,8 +151,51 @@ export const ProfilePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left: Certificate Identity Live Preview */}
+          {/* Left: Profile Picture & Certificate Identity Live Preview */}
           <div className="space-y-6">
+            <div className="cyber-card p-6 border-cyan-500/30 flex flex-col items-center text-center space-y-4">
+              <div className="relative">
+                <div className="w-28 h-28 rounded-full overflow-hidden border-2 border-cyan-400/60 bg-slate-900 flex items-center justify-center shadow-glow-cyan">
+                  {profilePicture ? (
+                    <img
+                      src={profilePicture}
+                      alt={fullName || 'Profile'}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-3xl font-extrabold text-cyan-300 font-mono">
+                      {(fullName.trim() || user?.full_name || 'S').charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <label className="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-colors">
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>{profilePicture ? 'Change Photo' : 'Upload Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageSelect}
+                    className="hidden"
+                  />
+                </label>
+                {profilePicture && (
+                  <button
+                    type="button"
+                    onClick={() => setProfilePicture('')}
+                    className="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-300 text-xs font-mono flex items-center gap-1 cursor-pointer transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Remove
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] font-mono text-slate-400">
+                Click &quot;Save Profile&quot; after uploading to keep your new photo.
+              </p>
+            </div>
+
             <div className="cyber-card p-6 border-purple-500/30 space-y-4">
               <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-purple-300 font-bold">
                 <Award className="w-4 h-4 text-purple-400" />
