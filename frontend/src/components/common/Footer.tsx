@@ -65,7 +65,7 @@ export const Footer: React.FC = () => {
         <div className="flex items-center space-x-4">
           <span className="text-emerald-400 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            PostgreSQL Engine Active
+
           </span>
         </div>
       </div>

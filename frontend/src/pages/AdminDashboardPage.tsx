@@ -85,6 +85,7 @@ export const AdminDashboardPage: React.FC = () => {
     university: 'Uva Wellassa University',
     student_id: '',
     total_xp: 0,
+    role: 'STUDENT',
   });
   const [showAddPassword, setShowAddPassword] = useState(false);
   const [addingStudent, setAddingStudent] = useState(false);
@@ -238,17 +239,21 @@ export const AdminDashboardPage: React.FC = () => {
     setAddError(null);
 
     try {
+      const targetRole = addForm.role || 'STUDENT';
       const created = await adminService.createUser({
         full_name: addForm.full_name.trim(),
         email: addForm.email.trim().toLowerCase(),
         password: addForm.password.trim(),
         university: addForm.university?.trim() || 'Uva Wellassa University',
-        student_id: addForm.student_id?.trim() || undefined,
-        total_xp: Number(addForm.total_xp) || 0,
+        student_id: targetRole === 'STUDENT' ? addForm.student_id?.trim() || undefined : undefined,
+        total_xp: targetRole === 'STUDENT' ? Number(addForm.total_xp) || 0 : 0,
+        role: targetRole,
       });
 
-      setStudents((prev) => [created, ...prev]);
-      setTotalStudents((prev) => prev + 1);
+      if (created.role !== 'ADMIN') {
+        setStudents((prev) => [created, ...prev]);
+        setTotalStudents((prev) => prev + 1);
+      }
       setIsAddModalOpen(false);
       setAddForm({
         full_name: '',
@@ -257,8 +262,14 @@ export const AdminDashboardPage: React.FC = () => {
         university: 'Uva Wellassa University',
         student_id: '',
         total_xp: 0,
+        role: 'STUDENT',
       });
-      showToast('success', `Student '${created.full_name}' successfully enrolled!`);
+      showToast(
+        'success',
+        created.role === 'ADMIN'
+          ? `Administrator '${created.full_name}' created successfully!`
+          : `Student '${created.full_name}' successfully enrolled!`
+      );
       adminService.getStats().then(setStats).catch(() => {});
     } catch (err: any) {
       console.error('Create student error:', err);
@@ -384,12 +395,26 @@ export const AdminDashboardPage: React.FC = () => {
               <button
                 onClick={() => {
                   setAddError(null);
+                  setAddForm((prev) => ({ ...prev, role: 'STUDENT' }));
                   setIsAddModalOpen(true);
                 }}
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-slate-950 font-bold text-xs font-mono flex items-center gap-2 transition-all cursor-pointer shadow-glow-cyan hover:scale-[1.02]"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Enroll New Student</span>
+              </button>
+
+              {/* Add Admin Action */}
+              <button
+                onClick={() => {
+                  setAddError(null);
+                  setAddForm((prev) => ({ ...prev, role: 'ADMIN' }));
+                  setIsAddModalOpen(true);
+                }}
+                className="px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 hover:border-amber-400 text-amber-300 font-bold text-xs font-mono flex items-center gap-2 transition-all cursor-pointer"
+              >
+                <Shield className="w-4 h-4" />
+                <span>Add New Admin</span>
               </button>
 
               {/* Add Session Action */}
@@ -1023,8 +1048,16 @@ export const AdminDashboardPage: React.FC = () => {
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
             <div className="cyber-card p-6 w-full max-w-lg border-cyan-500/50 relative shadow-2xl animate-in fade-in zoom-in-95 duration-200">
               <div className="flex items-center justify-between pb-4 border-b border-cyber-border mb-4">
-                <div className="flex items-center gap-2 text-cyan-300 font-mono text-sm font-bold">
-                  <UserPlus className="w-4 h-4 text-cyan-400" /> Enroll New Student Operative
+                <div className={`flex items-center gap-2 font-mono text-sm font-bold ${addForm.role === 'ADMIN' ? 'text-amber-300' : 'text-cyan-300'}`}>
+                  {addForm.role === 'ADMIN' ? (
+                    <>
+                      <Shield className="w-4 h-4 text-amber-400" /> Create New Administrator
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-4 h-4 text-cyan-400" /> Enroll New Student Operative
+                    </>
+                  )}
                 </div>
                 <button
                   onClick={() => setIsAddModalOpen(false)}
@@ -1042,6 +1075,31 @@ export const AdminDashboardPage: React.FC = () => {
               )}
 
               <form onSubmit={handleCreateStudent} className="space-y-4">
+                {/* Account Role Selector */}
+                <div>
+                  <label className="block text-xs font-mono text-slate-400 uppercase mb-1">
+                    Account Role <span className="text-cyan-400">*</span>
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(['STUDENT', 'ADMIN'] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setAddForm((prev) => ({ ...prev, role: r }))}
+                        className={`py-2 px-3 rounded-lg text-xs font-mono font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                          (addForm.role || 'STUDENT') === r
+                            ? r === 'ADMIN'
+                              ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                              : 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
+                            : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        {r === 'ADMIN' ? <Shield className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
+                        {r === 'ADMIN' ? 'Administrator' : 'Student'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 {/* Full Name */}
                 <div>
                   <label className="block text-xs font-mono text-slate-400 uppercase mb-1">
@@ -1106,38 +1164,42 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Student ID & Initial XP */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-mono text-slate-400 uppercase mb-1">Student Reg ID</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. UWU/CST/22/045"
-                      value={addForm.student_id || ''}
-                      onChange={(e) => setAddForm((prev) => ({ ...prev, student_id: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-cyan-400 font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-mono text-slate-400 uppercase mb-1">
-                      Initial XP ({addForm.total_xp || 0})
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={500}
-                      value={addForm.total_xp}
-                      onChange={(e) => setAddForm((prev) => ({ ...prev, total_xp: parseInt(e.target.value, 10) || 0 }))}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-cyan-400 font-mono"
-                    />
-                  </div>
-                </div>
+                {/* Student ID & Initial XP (Students only) */}
+                {(addForm.role || 'STUDENT') === 'STUDENT' && (
+                  <>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-mono text-slate-400 uppercase mb-1">Student Reg ID</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. UWU/CST/22/045"
+                          value={addForm.student_id || ''}
+                          onChange={(e) => setAddForm((prev) => ({ ...prev, student_id: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-cyan-400 font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-mono text-slate-400 uppercase mb-1">
+                          Initial XP ({addForm.total_xp || 0})
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={500}
+                          value={addForm.total_xp}
+                          onChange={(e) => setAddForm((prev) => ({ ...prev, total_xp: parseInt(e.target.value, 10) || 0 }))}
+                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-cyan-400 font-mono"
+                        />
+                      </div>
+                    </div>
 
-                {/* Stage Preview */}
-                <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 flex items-center justify-between text-xs font-mono">
-                  <span className="text-slate-400">Starting Character Stage:</span>
-                  <span className="text-cyan-300 font-bold">{getStageFromXp(addForm.total_xp || 0)}</span>
-                </div>
+                    {/* Stage Preview */}
+                    <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 flex items-center justify-between text-xs font-mono">
+                      <span className="text-slate-400">Starting Character Stage:</span>
+                      <span className="text-cyan-300 font-bold">{getStageFromXp(addForm.total_xp || 0)}</span>
+                    </div>
+                  </>
+                )}
 
                 {/* University */}
                 <div>
@@ -1161,10 +1223,20 @@ export const AdminDashboardPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={addingStudent}
-                    className="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-slate-950 font-mono text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className={`px-4 py-2 rounded-lg font-mono text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                      addForm.role === 'ADMIN'
+                        ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950'
+                        : 'bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-slate-950'
+                    }`}
                   >
-                    {addingStudent ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
-                    Confirm Enrollment
+                    {addingStudent ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : addForm.role === 'ADMIN' ? (
+                      <Shield className="w-3.5 h-3.5" />
+                    ) : (
+                      <UserPlus className="w-3.5 h-3.5" />
+                    )}
+                    {addForm.role === 'ADMIN' ? 'Create Administrator' : 'Confirm Enrollment'}
                   </button>
                 </div>
               </form>

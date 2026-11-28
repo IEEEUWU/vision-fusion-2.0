@@ -157,9 +157,19 @@ def create_student(
             detail=f"An account with email '{student_in.email}' already exists.",
         )
 
+    target_role = (student_in.role or "STUDENT").strip().upper()
+    if target_role not in ("STUDENT", "ADMIN"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Role must be either 'STUDENT' or 'ADMIN'.",
+        )
+
     initial_xp = student_in.total_xp or 0
-    progression = calculate_character_stage(initial_xp, settings.TOTAL_POSSIBLE_XP)
-    stage_name = progression["current_stage"].value
+    if target_role == "ADMIN":
+        stage_name = "The Vanguard"
+    else:
+        progression = calculate_character_stage(initial_xp, settings.TOTAL_POSSIBLE_XP)
+        stage_name = progression["current_stage"].value
 
     new_student = User(
         full_name=student_in.full_name.strip(),
@@ -167,7 +177,7 @@ def create_student(
         password_hash=get_password_hash(student_in.password),
         university=student_in.university.strip() if student_in.university else "Uva Wellassa University",
         student_id=student_in.student_id.strip() if student_in.student_id else None,
-        role="STUDENT",
+        role=target_role,
         total_xp=initial_xp,
         character_stage=stage_name,
         is_active=True,
