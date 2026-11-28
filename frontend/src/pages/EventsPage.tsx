@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '../components/common/Navbar';
 import { Footer } from '../components/common/Footer';
+import { AddSessionModal } from '../components/events/AddSessionModal';
 import { useAuth } from '../contexts/AuthContext';
 import { eventService } from '../services/eventService';
 import type { EventSession } from '../types/event';
 import confetti from 'canvas-confetti';
 import {
   Calendar,
+  CalendarPlus,
   Clock,
   MapPin,
   Video,
@@ -29,6 +31,7 @@ export const EventsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'ALL' | 'PHYSICAL' | 'ONLINE'>('ALL');
   const [claimingId, setClaimingId] = useState<string | null>(null);
+  const [isAddSessionModalOpen, setIsAddSessionModalOpen] = useState(false);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const fetchSessions = async () => {
@@ -165,8 +168,20 @@ export const EventsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="text-xs font-mono text-slate-400">
-            Showing <span className="text-cyan-400 font-bold">{filteredSessions.length}</span> sessions
+          <div className="flex items-center gap-3">
+            <div className="text-xs font-mono text-slate-400">
+              Showing <span className="text-cyan-400 font-bold">{filteredSessions.length}</span> sessions
+            </div>
+            {user?.role === 'ADMIN' && (
+              <button
+                type="button"
+                onClick={() => setIsAddSessionModalOpen(true)}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-slate-950 font-bold text-xs font-mono flex items-center gap-2 transition-all cursor-pointer shadow-glow-cyan"
+              >
+                <CalendarPlus className="w-4 h-4" />
+                <span>Add New Session</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -296,6 +311,20 @@ export const EventsPage: React.FC = () => {
             ))}
           </div>
         )}
+
+        <AddSessionModal
+          isOpen={isAddSessionModalOpen}
+          onClose={() => setIsAddSessionModalOpen(false)}
+          onCreated={(created) => {
+            if (created.is_active) {
+              setSessions((prev) => [...prev, created]);
+            }
+            setNotification({
+              type: 'success',
+              message: `Session "${created.title}" has been created and added to the schedule.`,
+            });
+          }}
+        />
       </main>
 
       <Footer />

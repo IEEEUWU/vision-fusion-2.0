@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/common/Navbar';
 import { Footer } from '../components/common/Footer';
+import { AddQuizModal } from '../components/quizzes/AddQuizModal';
 import { useAuth } from '../contexts/AuthContext';
 import { quizService } from '../services/quizService';
 import type { QuizSummary, QuizDetail, QuizResult } from '../types/quiz';
@@ -15,7 +16,8 @@ import {
   Sparkles,
   ChevronRight,
   RotateCcw,
-  Shield
+  Shield,
+  Plus
 } from 'lucide-react';
 
 export const QuizzesPage: React.FC = () => {
@@ -30,6 +32,7 @@ export const QuizzesPage: React.FC = () => {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
+  const [isAddQuizModalOpen, setIsAddQuizModalOpen] = useState(false);
 
   const [searchParams] = useSearchParams();
   const autoQuizId = searchParams.get('quizId');
@@ -128,16 +131,28 @@ export const QuizzesPage: React.FC = () => {
         {/* Header Banner */}
         <div className="cyber-card p-6 md:p-8 mb-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-400 text-xs font-mono uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5" /> 70% Journey XP Arena
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-400 text-xs font-mono uppercase tracking-wider mb-3">
+                <Sparkles className="w-3.5 h-3.5" /> 70% Journey XP Arena
+              </div>
+              <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight mb-2">
+                Vision Fusion 2.0 <span className="cyber-gradient-text">Quizzes & Challenges</span>
+              </h1>
+              <p className="text-slate-400 text-sm font-mono leading-relaxed">
+                Test your technical skills, master core computer science & AI concepts, and earn the majority 70% of your XP to evolve your operative avatar.
+              </p>
             </div>
-            <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight mb-2">
-              Vision Fusion 2.0 <span className="cyber-gradient-text">Quizzes & Challenges</span>
-            </h1>
-            <p className="text-slate-400 text-sm font-mono leading-relaxed">
-              Test your technical skills, master core computer science & AI concepts, and earn the majority 70% of your XP to evolve your operative avatar.
-            </p>
+            {user?.role === 'ADMIN' && (
+              <button
+                type="button"
+                onClick={() => setIsAddQuizModalOpen(true)}
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-400 hover:to-cyan-400 text-slate-950 font-bold text-xs font-mono flex items-center gap-2 transition-all cursor-pointer shadow-glow-purple shrink-0 self-start md:self-center"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add New Quiz</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -489,6 +504,14 @@ export const QuizzesPage: React.FC = () => {
             )}
           </>
         )}
+
+        <AddQuizModal
+          isOpen={isAddQuizModalOpen}
+          onClose={() => setIsAddQuizModalOpen(false)}
+          onCreated={() => {
+            fetchQuizzes();
+          }}
+        />
       </main>
 
       <Footer />
