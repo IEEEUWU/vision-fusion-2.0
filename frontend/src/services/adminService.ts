@@ -41,6 +41,7 @@ export interface AdminUserCreate {
   university?: string;
   student_id?: string;
   total_xp?: number;
+  role?: 'STUDENT' | 'ADMIN';
 }
 
 export interface AdminUserUpdate {

@@ -44,6 +44,7 @@ class AdminUserCreate(BaseModel):
     university: Optional[str] = Field(None, max_length=150)
     student_id: Optional[str] = Field(None, max_length=50)
     total_xp: Optional[int] = Field(0, ge=0, le=1000)
+    role: str = Field("STUDENT")
 
 
 class AdminUserUpdate(BaseModel):
