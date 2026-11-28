@@ -1,6 +1,6 @@
 import io
 import csv
-from typing import Optional, Dict
+from typing import Optional, Dict, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import func
@@ -24,6 +24,7 @@ from app.schemas.admin import (
     AdminUserCreate,
     AdminUserUpdate,
 )
+from app.schemas.session import SessionCreate, SessionRead
 
 router = APIRouter()
 
@@ -369,4 +370,77 @@ def export_students_csv(
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=vision_fusion_2_students_registry.csv"},
     )
+
+
+@router.get("/sessions", response_model=List[SessionRead])
+def list_all_sessions_admin(
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """List all event sessions (including inactive) for administrators."""
+    sessions = (
+        db.query(EventSession)
+        .order_by(EventSession.session_date.asc(), EventSession.start_time.asc())
+        .all()
+    )
+    return sessions
+
+
+@router.post("/sessions", response_model=SessionRead, status_code=status.HTTP_201_CREATED)
+def create_session(
+    session_in: SessionCreate,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """Create a new event session from the administrative dashboard."""
+    session_type = session_in.session_type.strip().upper()
+    if session_type not in ("PHYSICAL", "ONLINE"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="session_type must be either 'PHYSICAL' or 'ONLINE'.",
+        )
+
+    if session_in.end_time <= session_in.start_time:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="End time must be after start time.",
+        )
+
+    new_session = EventSession(
+        title=session_in.title.strip(),
+        description=session_in.description.strip() if session_in.description else None,
+        session_type=session_type,
+        session_date=session_in.session_date,
+        start_time=session_in.start_time,
+        end_time=session_in.end_time,
+        venue=session_in.venue.strip() if session_in.venue else None,
+        meeting_url=session_in.meeting_url.strip() if session_in.meeting_url else None,
+        joining_instructions=session_in.joining_instructions.strip() if session_in.joining_instructions else None,
+        xp_reward=max(0, session_in.xp_reward),
+        is_active=session_in.is_active,
+    )
+    db.add(new_session)
+    db.commit()
+    db.refresh(new_session)
+    return new_session
+
+
+@router.delete("/sessions/{session_id}")
+def delete_session(
+    session_id: str,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """Delete an event session."""
+    target = db.query(EventSession).filter(EventSession.id == session_id).first()
+    if not target:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Session not found.",
+        )
+
+    db.delete(target)
+    db.commit()
+    return {"success": True, "message": f"Session '{target.title}' deleted."}
+
 
