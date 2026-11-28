@@ -19,7 +19,8 @@ import {
   RotateCcw,
   Shield,
   Plus,
-  XCircle
+  XCircle,
+  Edit2
 } from 'lucide-react';
 
 export const QuizzesPage: React.FC = () => {
@@ -35,6 +36,7 @@ export const QuizzesPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
   const [isAddQuizModalOpen, setIsAddQuizModalOpen] = useState(false);
+  const [editingQuizId, setEditingQuizId] = useState<string | null>(null);
   const [addingQuestionQuiz, setAddingQuestionQuiz] = useState<QuizSummary | null>(null);
 
   const [searchParams] = useSearchParams();
@@ -149,7 +151,10 @@ export const QuizzesPage: React.FC = () => {
             {user?.role === 'ADMIN' && (
               <button
                 type="button"
-                onClick={() => setIsAddQuizModalOpen(true)}
+                onClick={() => {
+                  setEditingQuizId(null);
+                  setIsAddQuizModalOpen(true);
+                }}
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-400 hover:to-cyan-400 text-slate-950 font-bold text-xs font-mono flex items-center gap-2 transition-all cursor-pointer shadow-glow-purple shrink-0 self-start md:self-center"
               >
                 <Plus className="w-4 h-4" />
@@ -519,7 +524,7 @@ export const QuizzesPage: React.FC = () => {
 
                       <div className="pt-2">
                         {user?.role === 'ADMIN' ? (
-                          <div className="grid grid-cols-2 gap-2">
+                          <div className="grid grid-cols-3 gap-1.5">
                             <button
                               onClick={() => handleStartQuiz(quiz.id)}
                               disabled={loadingDetail}
@@ -529,10 +534,20 @@ export const QuizzesPage: React.FC = () => {
                             </button>
                             <button
                               type="button"
+                              onClick={() => {
+                                setEditingQuizId(quiz.id);
+                                setIsAddQuizModalOpen(true);
+                              }}
+                              className="py-2.5 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Edit2 className="w-3.5 h-3.5 text-amber-400" /> Edit
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => setAddingQuestionQuiz(quiz)}
                               className="py-2.5 px-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                             >
-                              <Plus className="w-3.5 h-3.5 text-cyan-400" /> Add Question
+                              <Plus className="w-3.5 h-3.5 text-cyan-400" /> Question
                             </button>
                           </div>
                         ) : quiz.is_completed ? (
@@ -575,7 +590,11 @@ export const QuizzesPage: React.FC = () => {
 
         <AddQuizModal
           isOpen={isAddQuizModalOpen}
-          onClose={() => setIsAddQuizModalOpen(false)}
+          editingQuizId={editingQuizId}
+          onClose={() => {
+            setIsAddQuizModalOpen(false);
+            setEditingQuizId(null);
+          }}
           onCreated={() => {
             fetchQuizzes();
           }}
