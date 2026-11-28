@@ -5,6 +5,7 @@ export interface ProfileUpdatePayload {
   full_name?: string;
   university?: string;
   student_id?: string;
+  profile_picture?: string;
   current_password?: string;
   new_password?: string;
 }

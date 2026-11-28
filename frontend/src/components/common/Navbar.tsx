@@ -107,15 +107,30 @@ export const Navbar: React.FC = () => {
                 </div>
                 <Link
                   to="/profile"
-                  className="hidden lg:flex flex-col text-right hover:opacity-80 transition-opacity"
+                  className="hidden lg:flex items-center gap-2.5 hover:opacity-85 transition-opacity"
                   title="Edit Profile"
                 >
-                  <span className="text-xs font-semibold text-slate-200 truncate max-w-[120px]">
-                    {user.full_name}
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-mono">
-                    {user.character_stage}
-                  </span>
+                  <div className="w-8 h-8 rounded-full overflow-hidden border border-cyan-500/40 bg-slate-900 flex items-center justify-center shrink-0">
+                    {user.profile_picture ? (
+                      <img
+                        src={user.profile_picture}
+                        alt={user.full_name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-xs font-bold text-cyan-300 font-mono">
+                        {user.full_name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-col text-right">
+                    <span className="text-xs font-semibold text-slate-200 truncate max-w-[120px]">
+                      {user.full_name}
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      {user.character_stage}
+                    </span>
+                  </div>
                 </Link>
               </div>
 

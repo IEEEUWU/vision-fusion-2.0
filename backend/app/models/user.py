@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, Integer, Boolean, DateTime
+from sqlalchemy import Column, String, Integer, Boolean, DateTime, Text
 from app.db.session import Base
 
 
@@ -13,6 +13,7 @@ class User(Base):
     password_hash = Column(String(255), nullable=False)
     university = Column(String(255), nullable=True, default="Uva Wellassa University")
     student_id = Column(String(100), nullable=True)
+    profile_picture = Column(Text, nullable=True)
     role = Column(String(50), nullable=False, default="STUDENT")  # STUDENT, ADMIN
     total_xp = Column(Integer, nullable=False, default=0)
     character_stage = Column(String(100), nullable=False, default="The Recruit")

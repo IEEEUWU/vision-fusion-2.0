@@ -1,5 +1,6 @@
 import logging
 from datetime import date, time, datetime, timezone
+from sqlalchemy import inspect, text
 from app.db.session import engine, Base, SessionLocal
 from app.models import User, EventSession, Quiz, Question
 from app.core.security import get_password_hash
@@ -11,6 +12,15 @@ def init_db():
     """Create all tables and seed initial administrator and benchmark sessions."""
     logger.info("Creating database tables...")
     Base.metadata.create_all(bind=engine)
+
+    # Lightweight column migration for existing databases
+    inspector = inspect(engine)
+    if "users" in inspector.get_table_names():
+        user_cols = {col["name"] for col in inspector.get_columns("users")}
+        if "profile_picture" not in user_cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE users ADD COLUMN profile_picture TEXT"))
+            logger.info("Added profile_picture column to users table.")
 
     db = SessionLocal()
     try:

@@ -103,6 +103,7 @@ def _build_user_progress_response(user: User) -> dict:
         "email": user.email,
         "university": user.university,
         "student_id": user.student_id,
+        "profile_picture": user.profile_picture,
         "role": user.role,
         "total_xp": user.total_xp,
         "character_stage": user.character_stage,
@@ -147,6 +148,23 @@ def update_current_user_profile(
 
     if profile_in.student_id is not None:
         current_user.student_id = profile_in.student_id.strip() or None
+
+    if profile_in.profile_picture is not None:
+        pic = profile_in.profile_picture.strip()
+        if pic == "":
+            current_user.profile_picture = None
+        else:
+            if len(pic) > 500_000:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Profile picture is too large. Please choose a smaller image.",
+                )
+            if not (pic.startswith("data:image/") or pic.startswith("https://") or pic.startswith("http://")):
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Invalid profile picture format.",
+                )
+            current_user.profile_picture = pic
 
     if profile_in.new_password:
         if not profile_in.current_password or not verify_password(
