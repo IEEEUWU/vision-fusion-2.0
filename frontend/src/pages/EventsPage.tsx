@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '../components/common/Navbar';
 import { Footer } from '../components/common/Footer';
+import { AddSessionModal } from '../components/events/AddSessionModal';
 import { useAuth } from '../contexts/AuthContext';
 import { eventService } from '../services/eventService';
 import type { EventSession } from '../types/event';
 import confetti from 'canvas-confetti';
 import {
   Calendar,
+  CalendarPlus,
   Clock,
   MapPin,
   Video,
@@ -20,7 +22,8 @@ import {
   AlertCircle,
   LogIn,
   Check,
-  Shield
+  Shield,
+  Edit2
 } from 'lucide-react';
 
 export const EventsPage: React.FC = () => {
@@ -29,6 +32,8 @@ export const EventsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'ALL' | 'PHYSICAL' | 'ONLINE'>('ALL');
   const [claimingId, setClaimingId] = useState<string | null>(null);
+  const [isAddSessionModalOpen, setIsAddSessionModalOpen] = useState(false);
+  const [editingSession, setEditingSession] = useState<EventSession | null>(null);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const fetchSessions = async () => {
@@ -165,8 +170,23 @@ export const EventsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="text-xs font-mono text-slate-400">
-            Showing <span className="text-cyan-400 font-bold">{filteredSessions.length}</span> sessions
+          <div className="flex items-center gap-3">
+            <div className="text-xs font-mono text-slate-400">
+              Showing <span className="text-cyan-400 font-bold">{filteredSessions.length}</span> sessions
+            </div>
+            {user?.role === 'ADMIN' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingSession(null);
+                  setIsAddSessionModalOpen(true);
+                }}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-slate-950 font-bold text-xs font-mono flex items-center gap-2 transition-all cursor-pointer shadow-glow-cyan"
+              >
+                <CalendarPlus className="w-4 h-4" />
+                <span>Add New Session</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -259,8 +279,20 @@ export const EventsPage: React.FC = () => {
                   {/* Action / Participation Button */}
                   <div className="pt-3">
                     {user?.role === 'ADMIN' ? (
-                      <div className="w-full py-2.5 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-mono font-medium flex items-center justify-center gap-1.5 shadow-glow-purple">
-                        <Shield className="w-3.5 h-3.5 text-purple-400" /> Admin Preview Mode
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 py-2.5 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-mono font-medium flex items-center justify-center gap-1.5 shadow-glow-purple">
+                          <Shield className="w-3.5 h-3.5 text-purple-400" /> Admin Preview
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingSession(session);
+                            setIsAddSessionModalOpen(true);
+                          }}
+                          className="py-2.5 px-3 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" /> Edit
+                        </button>
                       </div>
                     ) : session.has_participated ? (
                       <div className="w-full py-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold flex items-center justify-center gap-1.5 shadow-glow-emerald">
@@ -296,6 +328,36 @@ export const EventsPage: React.FC = () => {
             ))}
           </div>
         )}
+
+        <AddSessionModal
+          isOpen={isAddSessionModalOpen}
+          editingSession={editingSession}
+          onClose={() => {
+            setIsAddSessionModalOpen(false);
+            setEditingSession(null);
+          }}
+          onCreated={(saved) => {
+            if (editingSession) {
+              setSessions((prev) =>
+                saved.is_active
+                  ? prev.map((s) => (s.id === saved.id ? saved : s))
+                  : prev.filter((s) => s.id !== saved.id)
+              );
+              setNotification({
+                type: 'success',
+                message: `Session "${saved.title}" has been updated.`,
+              });
+            } else {
+              if (saved.is_active) {
+                setSessions((prev) => [...prev, saved]);
+              }
+              setNotification({
+                type: 'success',
+                message: `Session "${saved.title}" has been created and added to the schedule.`,
+              });
+            }
+          }}
+        />
       </main>
 
       <Footer />

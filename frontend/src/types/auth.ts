@@ -4,6 +4,7 @@ export interface User {
   email: string;
   university: string;
   student_id: string | null;
+  profile_picture?: string | null;
   role: 'STUDENT' | 'ADMIN';
   total_xp: number;
   character_stage: string;

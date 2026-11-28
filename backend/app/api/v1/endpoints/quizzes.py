@@ -176,7 +176,12 @@ def submit_quiz(
         )
 
     # Load all questions to grade on server
-    questions = db.query(Question).filter(Question.quiz_id == quiz_id).all()
+    questions = (
+        db.query(Question)
+        .filter(Question.quiz_id == quiz_id)
+        .order_by(Question.order_index.asc())
+        .all()
+    )
     total_questions = len(questions)
 
     if total_questions == 0:
@@ -185,12 +190,22 @@ def submit_quiz(
             detail="This quiz has no questions configured."
         )
 
-    # Server-side score calculation
+    # Server-side score calculation & per-question review
     correct_count = 0
+    question_results = []
     for q in questions:
         student_choice = submission.answers.get(q.id)
-        if student_choice is not None and student_choice == q.correct_option_index:
+        is_correct = student_choice is not None and student_choice == q.correct_option_index
+        if is_correct:
             correct_count += 1
+        question_results.append({
+            "question_id": q.id,
+            "question_text": q.question_text,
+            "options": q.options,
+            "selected_option_index": student_choice,
+            "correct_option_index": q.correct_option_index,
+            "is_correct": is_correct,
+        })
 
     percentage = round((correct_count / total_questions) * 100.0, 1)
     passed = percentage >= quiz.pass_percentage
@@ -293,5 +308,6 @@ def submit_quiz(
         "is_certificate_eligible": user_stage_info["is_certificate_eligible"],
         "message": message,
         "attempt_id": attempt.id,
+        "question_results": question_results,
     }
 

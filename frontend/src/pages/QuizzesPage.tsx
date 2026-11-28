@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/common/Navbar';
 import { Footer } from '../components/common/Footer';
+import { AddQuizModal } from '../components/quizzes/AddQuizModal';
+import { AddQuestionModal } from '../components/quizzes/AddQuestionModal';
 import { useAuth } from '../contexts/AuthContext';
 import { quizService } from '../services/quizService';
 import type { QuizSummary, QuizDetail, QuizResult } from '../types/quiz';
@@ -15,7 +17,10 @@ import {
   Sparkles,
   ChevronRight,
   RotateCcw,
-  Shield
+  Shield,
+  Plus,
+  XCircle,
+  Edit2
 } from 'lucide-react';
 
 export const QuizzesPage: React.FC = () => {
@@ -30,6 +35,9 @@ export const QuizzesPage: React.FC = () => {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
+  const [isAddQuizModalOpen, setIsAddQuizModalOpen] = useState(false);
+  const [editingQuizId, setEditingQuizId] = useState<string | null>(null);
+  const [addingQuestionQuiz, setAddingQuestionQuiz] = useState<QuizSummary | null>(null);
 
   const [searchParams] = useSearchParams();
   const autoQuizId = searchParams.get('quizId');
@@ -128,16 +136,31 @@ export const QuizzesPage: React.FC = () => {
         {/* Header Banner */}
         <div className="cyber-card p-6 md:p-8 mb-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-400 text-xs font-mono uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5" /> 70% Journey XP Arena
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-400 text-xs font-mono uppercase tracking-wider mb-3">
+                <Sparkles className="w-3.5 h-3.5" /> 70% Journey XP Arena
+              </div>
+              <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight mb-2">
+                Vision Fusion 2.0 <span className="cyber-gradient-text">Quizzes & Challenges</span>
+              </h1>
+              <p className="text-slate-400 text-sm font-mono leading-relaxed">
+                Test your technical skills, master core computer science & AI concepts, and earn the majority 70% of your XP to evolve your operative avatar.
+              </p>
             </div>
-            <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight mb-2">
-              Vision Fusion 2.0 <span className="cyber-gradient-text">Quizzes & Challenges</span>
-            </h1>
-            <p className="text-slate-400 text-sm font-mono leading-relaxed">
-              Test your technical skills, master core computer science & AI concepts, and earn the majority 70% of your XP to evolve your operative avatar.
-            </p>
+            {user?.role === 'ADMIN' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingQuizId(null);
+                  setIsAddQuizModalOpen(true);
+                }}
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-400 hover:to-cyan-400 text-slate-950 font-bold text-xs font-mono flex items-center gap-2 transition-all cursor-pointer shadow-glow-purple shrink-0 self-start md:self-center"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add New Quiz</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -226,7 +249,7 @@ export const QuizzesPage: React.FC = () => {
                 {/* Performance Metrics Badges */}
                 <div className="inline-flex flex-wrap items-center justify-center gap-4 p-4 rounded-xl bg-cyber-dark/90 border border-cyber-border font-mono text-xs">
                   <div className="px-3">
-                    <span className="text-slate-400 block text-[10px] uppercase">Score</span>
+                    <span className="text-slate-400 block text-[10px] uppercase">Total Marks</span>
                     <span className="text-base font-bold text-cyan-400">
                       {quizResult.score} / {quizResult.total_questions}
                     </span>
@@ -250,6 +273,62 @@ export const QuizzesPage: React.FC = () => {
                     </span>
                   </div>
                 </div>
+
+                {/* Wrong Questions Review (Correct Answers) */}
+                {quizResult.question_results && quizResult.question_results.length > 0 && (() => {
+                  const wrongQuestions = quizResult.question_results.filter((q) => !q.is_correct);
+                  if (wrongQuestions.length === 0) {
+                    return (
+                      <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-center gap-2 max-w-lg mx-auto">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span>Perfect Score! All {quizResult.total_questions} answers were correct.</span>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className="text-left max-w-3xl mx-auto mt-4 p-5 rounded-xl bg-cyber-dark/80 border border-red-500/30 space-y-4">
+                      <div className="flex items-center justify-between border-b border-cyber-border pb-3">
+                        <h4 className="text-sm font-bold text-red-300 flex items-center gap-2 font-mono">
+                          <XCircle className="w-4 h-4 text-red-400" />
+                          Incorrect Questions Review ({wrongQuestions.length} Wrong)
+                        </h4>
+                        <span className="text-xs font-mono text-slate-400">
+                          Total Marks: {quizResult.score}/{quizResult.total_questions}
+                        </span>
+                      </div>
+                      <div className="space-y-3">
+                        {wrongQuestions.map((item, idx) => {
+                          const yourAnswer =
+                            item.selected_option_index !== null &&
+                            item.selected_option_index !== undefined
+                              ? item.options[item.selected_option_index]
+                              : 'No answer selected';
+                          const correctAnswer = item.options[item.correct_option_index];
+                          return (
+                            <div
+                              key={item.question_id}
+                              className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2 text-xs"
+                            >
+                              <div className="font-semibold text-slate-100">
+                                {idx + 1}. {item.question_text}
+                              </div>
+                              <div className="flex items-start gap-2 text-red-300 font-mono">
+                                <XCircle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
+                                <span>
+                                  Your Answer: <span className="line-through opacity-90">{yourAnswer}</span>
+                                </span>
+                              </div>
+                              <div className="flex items-start gap-2 text-emerald-300 font-mono font-bold">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                                <span>Correct Answer: {correctAnswer}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* If next event is unlocked notice */}
                 {quizResult.passed && (
@@ -445,13 +524,32 @@ export const QuizzesPage: React.FC = () => {
 
                       <div className="pt-2">
                         {user?.role === 'ADMIN' ? (
-                          <button
-                            onClick={() => handleStartQuiz(quiz.id)}
-                            disabled={loadingDetail}
-                            className="w-full py-2.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-300 text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                          >
-                            <Shield className="w-3.5 h-3.5 text-purple-400" /> Preview Quiz (Admin)
-                          </button>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            <button
+                              onClick={() => handleStartQuiz(quiz.id)}
+                              disabled={loadingDetail}
+                              className="py-2.5 px-2 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-300 text-xs font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Shield className="w-3.5 h-3.5 text-purple-400" /> Preview
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingQuizId(quiz.id);
+                                setIsAddQuizModalOpen(true);
+                              }}
+                              className="py-2.5 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Edit2 className="w-3.5 h-3.5 text-amber-400" /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setAddingQuestionQuiz(quiz)}
+                              className="py-2.5 px-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5 text-cyan-400" /> Question
+                            </button>
+                          </div>
                         ) : quiz.is_completed ? (
                           quiz.xp_earned >= quiz.xp_reward ? (
                             <div className="w-full py-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold flex items-center justify-center gap-1.5">
@@ -489,6 +587,26 @@ export const QuizzesPage: React.FC = () => {
             )}
           </>
         )}
+
+        <AddQuizModal
+          isOpen={isAddQuizModalOpen}
+          editingQuizId={editingQuizId}
+          onClose={() => {
+            setIsAddQuizModalOpen(false);
+            setEditingQuizId(null);
+          }}
+          onCreated={() => {
+            fetchQuizzes();
+          }}
+        />
+
+        <AddQuestionModal
+          quiz={addingQuestionQuiz}
+          onClose={() => setAddingQuestionQuiz(null)}
+          onAdded={() => {
+            fetchQuizzes();
+          }}
+        />
       </main>
 
       <Footer />
