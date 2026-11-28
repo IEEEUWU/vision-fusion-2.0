@@ -14,6 +14,25 @@ class QuestionRead(BaseModel):
     order_index: int
 
 
+class QuestionCreate(BaseModel):
+    question_text: str
+    options: List[str]
+    correct_option_index: int = 0
+    order_index: int = 0
+
+
+class QuizCreate(BaseModel):
+    session_id: Optional[str] = None
+    title: str
+    description: Optional[str] = None
+    xp_reward: int = 70
+    pass_percentage: int = 40
+    allow_retakes: bool = True
+    max_attempts: int = 10
+    is_active: bool = True
+    questions: List[QuestionCreate]
+
+
 # Quiz Summary for Listing
 class QuizSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)

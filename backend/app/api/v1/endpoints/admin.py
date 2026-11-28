@@ -11,6 +11,7 @@ from app.models.user import User
 from app.models.session import EventSession
 from app.models.attendance import Attendance
 from app.models.quiz import Quiz
+from app.models.question import Question
 from app.models.quiz_attempt import QuizAttempt
 from app.models.certificate import Certificate
 from app.api.deps import get_current_admin
@@ -25,6 +26,7 @@ from app.schemas.admin import (
     AdminUserUpdate,
 )
 from app.schemas.session import SessionCreate, SessionRead
+from app.schemas.quiz import QuizCreate, QuizSummary
 
 router = APIRouter()
 
@@ -442,5 +444,110 @@ def delete_session(
     db.delete(target)
     db.commit()
     return {"success": True, "message": f"Session '{target.title}' deleted."}
+
+
+@router.post("/quizzes", response_model=QuizSummary, status_code=status.HTTP_201_CREATED)
+def create_quiz(
+    quiz_in: QuizCreate,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """Create a new quiz with its multiple-choice questions from the administrative dashboard."""
+    if not quiz_in.title.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Quiz title is required.",
+        )
+
+    if not quiz_in.questions:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="At least one question is required.",
+        )
+
+    if quiz_in.session_id:
+        session_obj = db.query(EventSession).filter(EventSession.id == quiz_in.session_id).first()
+        if not session_obj:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Linked event session not found.",
+            )
+
+    for idx, q in enumerate(quiz_in.questions):
+        cleaned_opts = [o.strip() for o in q.options if o.strip()]
+        if not q.question_text.strip():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Question {idx + 1} text cannot be empty.",
+            )
+        if len(cleaned_opts) < 2:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Question {idx + 1} must have at least 2 options.",
+            )
+        if q.correct_option_index < 0 or q.correct_option_index >= len(cleaned_opts):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Question {idx + 1} has an invalid correct_option_index.",
+            )
+
+    new_quiz = Quiz(
+        session_id=quiz_in.session_id or None,
+        title=quiz_in.title.strip(),
+        description=quiz_in.description.strip() if quiz_in.description else None,
+        xp_reward=max(0, quiz_in.xp_reward),
+        pass_percentage=max(1, min(100, quiz_in.pass_percentage)),
+        allow_retakes=quiz_in.allow_retakes,
+        max_attempts=max(1, quiz_in.max_attempts),
+        is_active=quiz_in.is_active,
+    )
+    db.add(new_quiz)
+    db.flush()
+
+    for idx, q in enumerate(quiz_in.questions):
+        cleaned_opts = [o.strip() for o in q.options if o.strip()]
+        question_obj = Question(
+            quiz_id=new_quiz.id,
+            question_text=q.question_text.strip(),
+            correct_option_index=q.correct_option_index,
+            order_index=q.order_index if q.order_index else idx + 1,
+        )
+        question_obj.options = cleaned_opts
+        db.add(question_obj)
+
+    db.commit()
+    db.refresh(new_quiz)
+
+    return QuizSummary(
+        id=new_quiz.id,
+        session_id=new_quiz.session_id,
+        title=new_quiz.title,
+        description=new_quiz.description,
+        xp_reward=new_quiz.xp_reward,
+        pass_percentage=new_quiz.pass_percentage,
+        total_questions=len(quiz_in.questions),
+        is_completed=False,
+        has_passed=False,
+        xp_earned=0,
+    )
+
+
+@router.delete("/quizzes/{quiz_id}")
+def delete_quiz(
+    quiz_id: str,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """Delete a quiz and its questions."""
+    target = db.query(Quiz).filter(Quiz.id == quiz_id).first()
+    if not target:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quiz not found.",
+        )
+
+    db.delete(target)
+    db.commit()
+    return {"success": True, "message": f"Quiz '{target.title}' deleted."}
 
 

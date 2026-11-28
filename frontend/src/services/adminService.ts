@@ -1,5 +1,6 @@
 import apiClient from './api';
 import type { EventSession } from '../types/event';
+import type { QuizSummary } from '../types/quiz';
 
 export interface AdminStats {
   total_students: number;
@@ -66,6 +67,25 @@ export interface AdminSessionCreate {
   is_active: boolean;
 }
 
+export interface AdminQuestionCreate {
+  question_text: string;
+  options: string[];
+  correct_option_index: number;
+  order_index?: number;
+}
+
+export interface AdminQuizCreate {
+  session_id?: string | null;
+  title: string;
+  description?: string;
+  xp_reward: number;
+  pass_percentage: number;
+  allow_retakes: boolean;
+  max_attempts: number;
+  is_active: boolean;
+  questions: AdminQuestionCreate[];
+}
+
 export const adminService = {
   async getStats(): Promise<AdminStats> {
     const res = await apiClient.get<AdminStats>('/admin/stats');
@@ -116,6 +136,16 @@ export const adminService = {
 
   async deleteSession(sessionId: string): Promise<{ success: boolean; message: string }> {
     const res = await apiClient.delete<{ success: boolean; message: string }>(`/admin/sessions/${sessionId}`);
+    return res.data;
+  },
+
+  async createQuiz(data: AdminQuizCreate): Promise<QuizSummary> {
+    const res = await apiClient.post<QuizSummary>('/admin/quizzes', data);
+    return res.data;
+  },
+
+  async deleteQuiz(quizId: string): Promise<{ success: boolean; message: string }> {
+    const res = await apiClient.delete<{ success: boolean; message: string }>(`/admin/quizzes/${quizId}`);
     return res.data;
   },
 };
