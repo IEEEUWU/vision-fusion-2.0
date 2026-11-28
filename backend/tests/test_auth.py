@@ -124,3 +124,78 @@ def test_get_me_unauthorized(client):
     response = client.get("/api/v1/auth/me")
     assert response.status_code == 401
 
+
+def test_forgot_password_and_reset_success(client):
+    test_email = f"reset_test_{uuid.uuid4().hex[:8]}@uwu.ac.lk"
+    initial_pw = "OldPassword123!"
+    new_pw = "BrandNewSecurePassword456!"
+
+    # 1. Register user
+    reg = client.post("/api/v1/auth/register", json={
+        "full_name": "Reset Test User",
+        "email": test_email,
+        "password": initial_pw
+    })
+    assert reg.status_code == 201
+
+    # 2. Request forgot-password
+    forgot_res = client.post("/api/v1/auth/forgot-password", json={"email": test_email})
+    assert forgot_res.status_code == 200
+    forgot_data = forgot_res.json()
+    assert "reset_token" in forgot_data
+    assert "verification_code" in forgot_data
+    assert len(forgot_data["verification_code"]) == 6
+
+    # 3. Reset password using token and code
+    reset_res = client.post("/api/v1/auth/reset-password", json={
+        "email": test_email,
+        "reset_token": forgot_data["reset_token"],
+        "verification_code": forgot_data["verification_code"],
+        "new_password": new_pw
+    })
+    assert reset_res.status_code == 200
+    assert reset_res.json()["success"] is True
+
+    # 4. Old password should fail
+    old_login = client.post("/api/v1/auth/login", json={
+        "email": test_email,
+        "password": initial_pw
+    })
+    assert old_login.status_code == 401
+
+    # 5. New password should succeed
+    new_login = client.post("/api/v1/auth/login", json={
+        "email": test_email,
+        "password": new_pw
+    })
+    assert new_login.status_code == 200
+    assert "access_token" in new_login.json()
+
+
+def test_forgot_password_nonexistent_email(client):
+    res = client.post("/api/v1/auth/forgot-password", json={"email": "nonexistent_oper@uwu.ac.lk"})
+    assert res.status_code == 404
+
+
+def test_reset_password_invalid_code(client):
+    test_email = f"bad_code_{uuid.uuid4().hex[:8]}@uwu.ac.lk"
+    client.post("/api/v1/auth/register", json={
+        "full_name": "Bad Code User",
+        "email": test_email,
+        "password": "Password123!"
+    })
+
+    forgot_res = client.post("/api/v1/auth/forgot-password", json={"email": test_email})
+    assert forgot_res.status_code == 200
+    token = forgot_res.json()["reset_token"]
+
+    # Try with wrong code
+    reset_res = client.post("/api/v1/auth/reset-password", json={
+        "email": test_email,
+        "reset_token": token,
+        "verification_code": "000000",
+        "new_password": "NewPassword123!"
+    })
+    assert reset_res.status_code == 400
+    assert "Invalid, mismatched, or expired" in reset_res.json()["detail"]
+
