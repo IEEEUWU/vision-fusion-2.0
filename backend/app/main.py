@@ -19,7 +19,8 @@ async def lifespan(app: FastAPI):
         init_db()
         db = SessionLocal()
         try:
-            if db.query(Quiz).count() == 0:
+            # Replace empty or single benchmark quiz with the 4 official event quizzes
+            if db.query(Quiz).count() <= 1:
                 logger.info("Auto-seeding official event quizzes on startup...")
                 seed_quizzes()
         finally:
