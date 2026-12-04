@@ -140,7 +140,7 @@ export const LandingPage: React.FC = () => {
                   Event Self-Participation
                 </h3>
                 <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                  No attendance codes, paper sheets, or manual admin marks. Simply click "I Participated" during active physical and online sessions to claim attendance XP automatically.
+                  If you participate in the event, simply click "I Participated" during active physical and online sessions to earn attendance XP.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-cyber-border text-xs font-mono text-slate-400 flex items-center justify-between">
