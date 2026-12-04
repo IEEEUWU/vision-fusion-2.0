@@ -20,9 +20,13 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     
     # Security & Tokens
-    SECRET_KEY: str = "visionfusion2_super_secret_jwt_key_change_in_production"
+    SECRET_KEY: str = "change-this-secret-key-in-env"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440  # 24 hours
+
+    # Default Seed Admin (override via .env in local & production!)
+    ADMIN_EMAIL: str = "admin@visionfusion.ieee.lk"
+    ADMIN_PASSWORD: str = "change-this-admin-password"
 
     # Database
     DATABASE_URL: str = DEFAULT_SQLITE_URL

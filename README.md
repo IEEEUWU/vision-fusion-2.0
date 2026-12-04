@@ -103,7 +103,7 @@ venv\Scripts\python.exe -m pytest -v
 
 | Role | Email | Password | Details |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin@visionfusion.ieee.lk` | `Admin@VF2026!` | Pre-seeded with 1000 XP & Vanguard status |
+| **Administrator** | `ADMIN_EMAIL` *(in `.env`)* | `ADMIN_PASSWORD` *(in `.env`)* | Pre-seeded Admin account (configure in `backend/.env`) |
 | **Sample Student** | `nethmi.sample@uwu.ac.lk` | `Password123!` | Sample student on Leaderboard Rank #1 |
 | **New Student** | *(Self-register on `/register`)* | *(Any 6+ char pw)* | Starts at The Recruit with 0 XP |
 

@@ -2,6 +2,7 @@ import pytest
 import uuid
 from fastapi.testclient import TestClient
 from app.main import app
+from app.core.config import settings
 from app.db.session import SessionLocal
 from app.models.user import User
 
@@ -88,8 +89,8 @@ def test_login_invalid_password(client):
 
 def test_admin_login(client):
     response = client.post("/api/v1/auth/login", json={
-        "email": "admin@visionfusion.ieee.lk",
-        "password": "Admin@VF2026!"
+        "email": settings.ADMIN_EMAIL,
+        "password": settings.ADMIN_PASSWORD
     })
     assert response.status_code == 200
     data = response.json()

@@ -4,6 +4,7 @@ from sqlalchemy import inspect, text
 from app.db.session import engine, Base, SessionLocal
 from app.models import User, EventSession, Quiz, Question
 from app.core.security import get_password_hash
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -25,12 +26,12 @@ def init_db():
     db = SessionLocal()
     try:
         # 1. Seed Default Administrator if not exists
-        admin = db.query(User).filter(User.email == "admin@visionfusion.ieee.lk").first()
+        admin = db.query(User).filter(User.email == settings.ADMIN_EMAIL).first()
         if not admin:
             admin = User(
                 full_name="Vision Fusion Admin",
-                email="admin@visionfusion.ieee.lk",
-                password_hash=get_password_hash("Admin@VF2026!"),
+                email=settings.ADMIN_EMAIL,
+                password_hash=get_password_hash(settings.ADMIN_PASSWORD),
                 university="Uva Wellassa University",
                 student_id="ADMIN001",
                 role="ADMIN",
@@ -38,7 +39,7 @@ def init_db():
                 total_xp=1000,
             )
             db.add(admin)
-            logger.info("Admin account seeded: admin@visionfusion.ieee.lk")
+            logger.info(f"Admin account seeded: {settings.ADMIN_EMAIL}")
 
         # Seed 2 Sample Demo Students if no students exist yet
         if db.query(User).filter(User.role == "STUDENT").count() == 0:

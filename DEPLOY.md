@@ -51,6 +51,8 @@ This guide provides the exact step-by-step order to deploy **Vision Fusion 2.0**
 | :--- | :--- |
 | `DATABASE_URL` | *(Paste your Neon PostgreSQL connection string from Step 1)* |
 | `SECRET_KEY` | *(Any strong random secret string, e.g. 32+ chars)* |
+| `ADMIN_EMAIL` | `admin@visionfusion.ieee.lk` *(or your official admin email)* |
+| `ADMIN_PASSWORD` | *(Your private admin password — never commit to Git)* |
 | `ALGORITHM` | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `1440` |
 | `TOTAL_POSSIBLE_XP` | `400` |
@@ -125,4 +127,4 @@ Render's free tier puts the backend to sleep after 15 minutes of inactivity (cau
 - [ ] `https://<backend-url>/health` returns `{"status":"healthy"}`
 - [ ] Landing page loads and shows the **4 events** (`To Be Announced`) and **4 character stages**
 - [ ] New student can register at `/register` and lands on Dashboard as **The Recruit**
-- [ ] Admin can log in at `/login` (`admin@visionfusion.ieee.lk` / `Admin@VF2026!`) — **change admin password after go-live or keep credentials secure**
+- [ ] Admin can log in at `/login` using the `ADMIN_EMAIL` and `ADMIN_PASSWORD` configured in Render Environment Variables

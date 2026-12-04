@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.db.session import SessionLocal
 from app.models.user import User
+from app.core.config import settings
 
 
 @pytest.fixture
@@ -14,8 +15,8 @@ def client():
 def test_admin_endpoints_permission_and_crud(client):
     # 1. Login as Admin
     admin_login = client.post("/api/v1/auth/login", json={
-        "email": "admin@visionfusion.ieee.lk",
-        "password": "Admin@VF2026!"
+        "email": settings.ADMIN_EMAIL,
+        "password": settings.ADMIN_PASSWORD
     })
     assert admin_login.status_code == 200
     admin_token = admin_login.json()["access_token"]
