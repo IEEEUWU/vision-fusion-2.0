@@ -318,8 +318,8 @@ export const LandingPage: React.FC = () => {
                   </p>
                 </div>
                 <div className="pt-3 border-t border-cyber-border text-[11px] font-mono text-slate-400 flex items-center justify-between">
-                  <span>{session.session_date}</span>
-                  <span>{session.start_time.slice(0, 5)}</span>
+                  <span>{session.session_date.startsWith('2099-') ? 'Date: To Be Announced' : session.session_date}</span>
+                  <span>{session.session_date.startsWith('2099-') ? 'Time: TBA' : session.start_time.slice(0, 5)}</span>
                 </div>
               </div>
             ))}

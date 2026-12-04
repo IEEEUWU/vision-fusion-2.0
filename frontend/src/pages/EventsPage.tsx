@@ -243,20 +243,22 @@ export const EventsPage: React.FC = () => {
                 <div className="space-y-2 pt-4 border-t border-cyber-border text-xs font-mono text-slate-300">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                    <span>{session.session_date}</span>
+                    <span>{session.session_date.startsWith('2099-') ? 'To Be Announced' : session.session_date}</span>
                   </div>
 
                   <div className="flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                     <span>
-                      {session.start_time.slice(0, 5)} - {session.end_time.slice(0, 5)}
+                      {session.session_date.startsWith('2099-')
+                        ? 'Time: To Be Announced'
+                        : `${session.start_time.slice(0, 5)} - ${session.end_time.slice(0, 5)}`}
                     </span>
                   </div>
 
                   {session.session_type === 'PHYSICAL' ? (
                     <div className="flex items-start gap-2 text-slate-400">
                       <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                      <span className="truncate">{session.venue || 'Main Campus Venue'}</span>
+                      <span className="truncate">{session.venue || 'To Be Announced'}</span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 text-cyan-300">

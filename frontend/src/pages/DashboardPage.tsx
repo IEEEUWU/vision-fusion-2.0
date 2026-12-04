@@ -384,7 +384,7 @@ export const DashboardPage: React.FC = () => {
             {/* Event Header Banner */}
             <div className="text-center max-w-2xl mx-auto mb-8 relative z-10 space-y-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-mono uppercase tracking-wider">
-                {currentSession.session_type} Session • {currentSession.session_date}
+                {currentSession.session_type} Session • {currentSession.session_date.startsWith('2099-') ? 'To Be Announced' : currentSession.session_date}
               </div>
               <h2 className="text-2xl md:text-3xl font-black text-white">
                 {currentSession.title}
