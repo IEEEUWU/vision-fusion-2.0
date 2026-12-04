@@ -49,7 +49,7 @@ def test_admin_endpoints_permission_and_crud(client):
         assert res.status_code == 200
         stats = res.json()
         assert stats["total_students"] >= 1
-        assert stats["total_sessions"] >= 5
+        assert stats["total_sessions"] >= 4
 
         # 5b. Admin create student directly
         new_adm_student_email = f"direct_adm_{uuid.uuid4().hex[:8]}@uwu.ac.lk"
@@ -81,17 +81,17 @@ def test_admin_endpoints_permission_and_crud(client):
         assert target is not None
         assert target["full_name"] == "Admin Test Student"
 
-        # 7. Admin update student (adjust XP to 400 -> should auto-evolve to The Intelligence Operative)
+        # 7. Admin update student (adjust XP to 320 -> should auto-evolve to The Vanguard)
         res = client.put(
             f"/api/v1/admin/users/{student_id}",
-            json={"total_xp": 400, "full_name": "Admin Test Student Updated"},
+            json={"total_xp": 320, "full_name": "Admin Test Student Updated"},
             headers=admin_headers
         )
         assert res.status_code == 200
         updated = res.json()
         assert updated["full_name"] == "Admin Test Student Updated"
-        assert updated["total_xp"] == 400
-        assert updated["character_stage"] == "The Intelligence Operative"
+        assert updated["total_xp"] == 320
+        assert updated["character_stage"] == "The Vanguard"
         assert updated["certificate_eligible"] is True
 
         # 8. Export CSV

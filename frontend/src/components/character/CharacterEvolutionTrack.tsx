@@ -21,7 +21,6 @@ export const CharacterEvolutionTrack: React.FC<CharacterEvolutionTrackProps> = (
     'recruit',
     'builder',
     'pathfinder',
-    'intelligence-operative',
     'vanguard',
   ];
 
@@ -29,22 +28,21 @@ export const CharacterEvolutionTrack: React.FC<CharacterEvolutionTrackProps> = (
     'recruit': 0,
     'builder': 100,
     'pathfinder': 200,
-    'intelligence-operative': 350,
-    'vanguard': 450,
+    'vanguard': 280,
   };
 
   return (
     <div className="w-full">
       <div className="flex items-center justify-between mb-3">
         <span className="text-xs font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-cyan-400" /> 5-Stage Operative Evolution Track
+          <Sparkles className="w-3.5 h-3.5 text-cyan-400" /> 4-Stage Operative Evolution Track
         </span>
         <span className="text-xs font-mono text-cyan-400 font-bold">
-          {totalXp} / 500 XP
+          {totalXp} / 400 XP
         </span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {stages.map((st) => {
           const meta = STAGES_METADATA[st];
           const thresholdXp = STAGE_THRESHOLDS[st];
@@ -95,9 +93,9 @@ export const CharacterEvolutionTrack: React.FC<CharacterEvolutionTrackProps> = (
                 {thresholdXp === 0 ? 'Start (0 XP)' : `${thresholdXp} XP`}
               </div>
 
-              {/* Certificate Badge on Intelligence Operative (350+ XP) */}
-              {st === 'intelligence-operative' && (
-                <span className="mt-1.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-purple-500/15 text-purple-400 border border-purple-500/30 flex items-center gap-1">
+              {/* Certificate Badge on The Vanguard (280+ XP) */}
+              {st === 'vanguard' && (
+                <span className="mt-1.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center gap-1">
                   <Award className="w-2.5 h-2.5" /> Cert Unlock
                 </span>
               )}

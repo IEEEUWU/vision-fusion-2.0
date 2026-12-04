@@ -42,13 +42,11 @@ const STAGE_COLORS: Record<string, { bg: string; text: string; border: string }>
   'The Recruit': { bg: 'bg-slate-500/10', text: 'text-slate-300', border: 'border-slate-500/30' },
   'The Builder': { bg: 'bg-emerald-500/10', text: 'text-emerald-300', border: 'border-emerald-500/30' },
   'The Pathfinder': { bg: 'bg-cyan-500/10', text: 'text-cyan-300', border: 'border-cyan-500/30' },
-  'The Intelligence Operative': { bg: 'bg-purple-500/10', text: 'text-purple-300', border: 'border-purple-500/30' },
   'The Vanguard': { bg: 'bg-amber-500/10', text: 'text-amber-300', border: 'border-amber-500/30' },
 };
 
 function getStageFromXp(xp: number): string {
-  if (xp >= 450) return 'The Vanguard';
-  if (xp >= 350) return 'The Intelligence Operative';
+  if (xp >= 280) return 'The Vanguard';
   if (xp >= 200) return 'The Pathfinder';
   if (xp >= 100) return 'The Builder';
   return 'The Recruit';
@@ -665,7 +663,7 @@ export const AdminDashboardPage: React.FC = () => {
             <span className="text-xs font-mono text-slate-400 mr-1 flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5 text-purple-400" /> Stage:
             </span>
-            {['all', 'The Recruit', 'The Builder', 'The Pathfinder', 'The Intelligence Operative', 'The Vanguard'].map((st) => (
+            {['all', 'The Recruit', 'The Builder', 'The Pathfinder', 'The Vanguard'].map((st) => (
               <button
                 key={st}
                 onClick={() => setStageFilter(st)}
@@ -777,7 +775,7 @@ export const AdminDashboardPage: React.FC = () => {
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2">
                             <span className="font-mono font-bold text-cyan-300 text-sm">{student.total_xp}</span>
-                            <span className="text-[10px] text-slate-500 font-mono">/ 500 XP</span>
+                            <span className="text-[10px] text-slate-500 font-mono">/ 400 XP</span>
                           </div>
                           <div className="mt-1">
                             <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono border ${stageStyle.bg} ${stageStyle.text} ${stageStyle.border}`}>
@@ -819,10 +817,10 @@ export const AdminDashboardPage: React.FC = () => {
                                 </span>
                               ) : student.certificate_eligible ? (
                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-mono text-[10px]">
-                                  <Sparkles className="w-3 h-3 text-cyan-400" /> Eligible (&ge;350)
+                                  <Sparkles className="w-3 h-3 text-cyan-400" /> Eligible (&ge;280)
                                 </span>
                               ) : (
-                                <span className="text-slate-500 font-mono text-[10px]">Locked (&lt;350 XP)</span>
+                                <span className="text-slate-500 font-mono text-[10px]">Locked (&lt;280 XP)</span>
                               )}
                             </div>
                           </div>
@@ -1304,11 +1302,11 @@ export const AdminDashboardPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-slate-400 uppercase mb-1">Total XP (0-500)</label>
+                    <label className="block text-xs font-mono text-slate-400 uppercase mb-1">Total XP (0-400)</label>
                     <input
                       type="number"
                       min={0}
-                      max={500}
+                      max={400}
                       value={editForm.total_xp ?? 0}
                       onChange={(e) => setEditForm((prev) => ({ ...prev, total_xp: parseInt(e.target.value, 10) || 0 }))}
                       className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-purple-400 font-mono"
@@ -1439,7 +1437,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
                   <div className="p-3 rounded-lg bg-slate-900/60 border border-slate-800">
                     <span className="text-slate-500 uppercase block text-[10px]">Total XP</span>
-                    <span className="text-cyan-300 font-bold">{viewingStudent.total_xp} / 500 XP</span>
+                    <span className="text-cyan-300 font-bold">{viewingStudent.total_xp} / 400 XP</span>
                   </div>
                   <div className="p-3 rounded-lg bg-slate-900/60 border border-slate-800">
                     <span className="text-slate-500 uppercase block text-[10px]">Sessions Attended</span>
@@ -1459,9 +1457,9 @@ export const AdminDashboardPage: React.FC = () => {
                   {viewingStudent.certificate_claimed ? (
                     <span className="text-emerald-400 font-bold">Claimed & Issued</span>
                   ) : viewingStudent.certificate_eligible ? (
-                    <span className="text-cyan-400 font-bold">Eligible (&ge;350 XP)</span>
+                    <span className="text-cyan-400 font-bold">Eligible (&ge;280 XP)</span>
                   ) : (
-                    <span className="text-slate-500">Locked (Requires {Math.max(0, 350 - viewingStudent.total_xp)} more XP)</span>
+                    <span className="text-slate-500">Locked (Requires {Math.max(0, 280 - viewingStudent.total_xp)} more XP)</span>
                   )}
                 </div>
 

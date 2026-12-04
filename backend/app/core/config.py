@@ -36,8 +36,8 @@ class Settings(BaseSettings):
             return f"sqlite:///{resolved}"
         return v
 
-    # Gamification (5 Events x 100 XP = 500 XP total; Certificate at >= 350 XP)
-    TOTAL_POSSIBLE_XP: int = 500
+    # Gamification (4 Events x 100 XP = 400 XP total; Certificate at >= 280 XP)
+    TOTAL_POSSIBLE_XP: int = 400
     CERTIFICATE_THRESHOLD_PERCENT: float = 70.0
 
     # CORS

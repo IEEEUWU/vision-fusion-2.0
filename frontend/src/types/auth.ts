@@ -13,7 +13,7 @@ export interface User {
 }
 
 export interface UserProgress extends User {
-  stage_slug: 'recruit' | 'builder' | 'pathfinder' | 'intelligence-operative' | 'vanguard';
+  stage_slug: 'recruit' | 'builder' | 'pathfinder' | 'vanguard';
   stage_progress_percent: number;
   overall_percent: number;
   xp_to_next_stage: number;

@@ -33,11 +33,11 @@ def test_certificate_eligibility_and_pdf_generation(client):
     dl_res = client.get("/api/v1/certificates/download", headers=headers)
     assert dl_res.status_code == 403
 
-    # 3. Simulate XP accumulation >= 350 XP
+    # 3. Simulate XP accumulation >= 280 XP (70% of 400 XP)
     db = SessionLocal()
     user = db.query(User).filter(User.id == user_id).first()
-    user.total_xp = 420
-    user.character_stage = "The Pathfinder"
+    user.total_xp = 320
+    user.character_stage = "The Vanguard"
     db.commit()
     db.close()
 

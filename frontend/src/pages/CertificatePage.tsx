@@ -59,7 +59,7 @@ export const CertificatePage: React.FC = () => {
       link.parentNode?.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      alert('Failed to download certificate. Ensure you have achieved at least 70% XP (350+ XP).');
+      alert('Failed to download certificate. Ensure you have achieved at least 70% XP (280+ XP).');
     } finally {
       setDownloading(false);
     }
@@ -83,7 +83,7 @@ export const CertificatePage: React.FC = () => {
               Vision Fusion 2.0 <span className="cyber-gradient-text">Digital Certificate</span>
             </h1>
             <p className="text-slate-400 text-sm font-mono leading-relaxed">
-              Awarded jointly by IEEE IAS Student Branch Chapter & IEEE WIE Affinity Group of Uva Wellassa University. Reach at least 70% XP (350+ XP out of 500 XP) across events and quizzes to claim your verified certificate.
+              Awarded jointly by IEEE IAS Student Branch Chapter & IEEE WIE Affinity Group of Uva Wellassa University. Reach at least 70% XP (280+ XP out of 400 XP) across events and quizzes to claim your verified certificate.
             </p>
           </div>
         </div>
@@ -168,7 +168,7 @@ export const CertificatePage: React.FC = () => {
                           ? 'bg-gradient-to-r from-emerald-500 to-cyan-400 shadow-glow-emerald'
                           : 'bg-gradient-to-r from-amber-500 to-cyan-500'
                       }`}
-                      style={{ width: `${Math.min(100, (status.current_xp / 350) * 100)}%` }}
+                      style={{ width: `${Math.min(100, (status.current_xp / 280) * 100)}%` }}
                     />
                   </div>
                   <div className="flex justify-between items-center text-[11px] font-mono text-slate-500">
@@ -192,10 +192,10 @@ export const CertificatePage: React.FC = () => {
                   <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 space-y-3 mb-6">
                     <div className="flex items-center gap-2 text-xs font-bold font-mono">
                       <Lock className="w-4 h-4 text-amber-400" />
-                      Certificate Locked ({Math.max(0, 350 - status.current_xp)} XP needed)
+                      Certificate Locked ({Math.max(0, 280 - status.current_xp)} XP needed)
                     </div>
                     <p className="text-[11px] text-slate-300 font-sans">
-                      Attend event sessions and take quizzes to reach the 350 XP threshold.
+                      Attend event sessions and take quizzes to reach the 280 XP threshold.
                     </p>
                   </div>
                 )}

@@ -29,7 +29,6 @@ export const LandingPage: React.FC = () => {
     'recruit',
     'builder',
     'pathfinder',
-    'intelligence-operative',
     'vanguard',
   ];
 
@@ -83,18 +82,18 @@ export const LandingPage: React.FC = () => {
               </h1>
 
               <p className="max-w-2xl mx-auto text-slate-100 text-sm sm:text-base md:text-lg mb-8 leading-relaxed font-sans font-medium drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
-                Experience Vision Fusion 2.0. Attend career sessions, conquer technical quizzes, evolve your personal operative character through 5 stages, and unlock your official IEEE digital certificate.
+                Experience Vision Fusion 2.0. Attend career sessions, conquer technical quizzes, evolve your personal operative character through 4 stages, and unlock your official IEEE digital certificate.
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-mono text-slate-200 mb-8">
                 <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/80 backdrop-blur-md shadow-md">
-                  <Calendar className="w-4 h-4 text-cyan-400" /> 5 IT Career Sessions
+                  <Calendar className="w-4 h-4 text-cyan-400" /> 4 IT Career Sessions
                 </span>
                 <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/80 backdrop-blur-md shadow-md">
                   <Zap className="w-4 h-4 text-amber-400" /> 30% Attendance / 70% Quizzes
                 </span>
                 <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/80 backdrop-blur-md shadow-md">
-                  <Award className="w-4 h-4 text-emerald-400" /> Official IEEE Certificate (&ge;70% XP / 350+ XP)
+                  <Award className="w-4 h-4 text-emerald-400" /> Official IEEE Certificate (&ge;70% XP / 280+ XP)
                 </span>
               </div>
 
@@ -145,8 +144,8 @@ export const LandingPage: React.FC = () => {
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-cyber-border text-xs font-mono text-slate-400 flex items-center justify-between">
-                <span>Allocation: 150 XP (30 XP &times; 5)</span>
-                <span className="text-cyan-400 font-bold">5 Sessions</span>
+                <span>Allocation: 120 XP (30 XP &times; 4)</span>
+                <span className="text-cyan-400 font-bold">4 Sessions</span>
               </div>
             </div>
 
@@ -167,7 +166,7 @@ export const LandingPage: React.FC = () => {
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-cyber-border text-xs font-mono text-slate-400 flex items-center justify-between">
-                <span>Allocation: 350 XP (70 XP &times; 5)</span>
+                <span>Allocation: 280 XP (70 XP &times; 4)</span>
                 <span className="text-purple-400 font-bold">Retakes Allowed</span>
               </div>
             </div>
@@ -185,11 +184,11 @@ export const LandingPage: React.FC = () => {
                   Verified Digital Certificate
                 </h3>
                 <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                  Accumulate at least 70% of total event XP (350+ XP out of 500 XP). The system automatically unlocks your cryptographic IEEE-branded certificate for instant download.
+                  Accumulate at least 70% of total event XP (280+ XP out of 400 XP). The system automatically unlocks your cryptographic IEEE-branded certificate for instant download.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-cyber-border text-xs font-mono text-slate-400 flex items-center justify-between">
-                <span>Threshold: 350 XP (70%)</span>
+                <span>Threshold: 280 XP (70%)</span>
                 <span className="text-emerald-400 font-bold">Instant Issuance</span>
               </div>
             </div>
@@ -203,7 +202,7 @@ export const LandingPage: React.FC = () => {
               Visual Gamification System
             </span>
             <h2 className="text-2xl md:text-3xl font-extrabold text-slate-100 mt-1">
-              5 Character Stages • 25 Official Poses
+              4 Character Stages • 20 Official Poses
             </h2>
             <p className="text-xs text-slate-400 max-w-xl mx-auto font-mono mt-1">
               Your avatar evolves automatically as you accumulate XP throughout Tech Career Week.

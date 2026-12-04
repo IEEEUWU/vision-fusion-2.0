@@ -93,8 +93,7 @@ export const DashboardPage: React.FC = () => {
     0: 'recruit',
     1: 'builder',
     2: 'pathfinder',
-    3: 'intelligence-operative',
-    4: 'vanguard',
+    3: 'vanguard',
   };
 
   // Find currently active session and its associated quiz
@@ -103,7 +102,7 @@ export const DashboardPage: React.FC = () => {
   const activeEventIndex = currentSessionIndex >= 0 ? currentSessionIndex : 0;
 
   // The character represents the event's evolution chapter:
-  // Event 1 -> The Recruit, Event 2 -> The Builder, Event 3 -> The Pathfinder, Event 4 -> The Intel Operative, Event 5 -> The Vanguard
+  // Event 1 (TechCareerX) -> The Recruit, Event 2 (Futurista) -> The Builder, Event 3 (Road to Role) -> The Pathfinder, Event 4 (ITERA) -> The Vanguard
   const currentStage: CharacterStage = EVENT_STAGE_MAP[activeEventIndex] || 'recruit';
   const stageMeta = STAGES_METADATA[currentStage] || STAGES_METADATA.recruit;
 
@@ -294,7 +293,7 @@ export const DashboardPage: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <Lock className="w-3.5 h-3.5" /> {user.total_xp} / 350 XP
+                      <Lock className="w-3.5 h-3.5" /> {user.total_xp} / 280 XP
                     </>
                   )}
                 </span>
@@ -303,7 +302,7 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* 5-Stage Operative Evolution Bar */}
+        {/* 4-Stage Operative Evolution Bar */}
         <div className="cyber-card p-4 md:p-5 border-cyan-500/30">
           <CharacterEvolutionTrack
             currentStage={currentStage}

@@ -50,8 +50,8 @@ def init_db():
                 university="Uva Wellassa University",
                 student_id="UWU/CST/20/001",
                 role="STUDENT",
-                character_stage="The Intelligence Operative",
-                total_xp=420,
+                character_stage="The Vanguard",
+                total_xp=320,
             )
             db.add(student)
             logger.info("Demo student seeded: tharushagimhan01@gmail.com")
@@ -60,61 +60,51 @@ def init_db():
         if db.query(EventSession).count() == 0:
             sessions_data = [
                 {
-                    "title": "ITERA - Mock Interview Drive",
-                    "description": "A physical mock interview program where students practise technical and HR interviews with industry professionals and receive personalized feedback to improve their interview skills and confidence.",
-                    "session_type": "PHYSICAL",
-                    "session_date": date(2026, 12, 10),
-                    "start_time": time(9, 0),
-                    "end_time": time(13, 0),
-                    "venue": "Main Auditorium & Career Labs, Uva Wellassa University",
-                    "xp_reward": 30,
-                },
-                {
-                    "title": "TechCareerX - Software Commercialization and Standards",
-                    "description": "An online workshop that guides students on software engineering standards, clean architecture, licensing, intellectual property, deployment, and turning student projects into commercially viable products.",
+                    "title": "TechCareerX - Cybersecurity and Professional Ethics",
+                    "description": "An interactive session exploring modern cybersecurity fundamentals, threat awareness, data privacy, and professional ethics in the software engineering industry.",
                     "session_type": "ONLINE",
-                    "session_date": date(2026, 12, 11),
+                    "session_date": date(2026, 12, 10),
                     "start_time": time(14, 0),
                     "end_time": time(16, 30),
                     "meeting_url": "https://meet.google.com/visionfusion-techcareerx",
-                    "joining_instructions": "Online session via Google Meet. Join using your registered student email.",
+                    "joining_instructions": "Online session via Google Meet. Join using your registered student email. (Date tentative)",
                     "xp_reward": 30,
                 },
                 {
-                    "title": "Futurista - Future of IT",
-                    "description": "An online industry-awareness session exploring emerging technologies, future IT trends, career opportunities, and the technical and professional skills needed for future careers.",
+                    "title": "Futurista - CV Building and Career Guidance",
+                    "description": "A practical career readiness workshop focused on crafting ATS-friendly technical CVs, optimizing LinkedIn/GitHub portfolios, and navigating tech career guidance.",
                     "session_type": "ONLINE",
-                    "session_date": date(2026, 12, 12),
+                    "session_date": date(2026, 12, 11),
                     "start_time": time(10, 0),
                     "end_time": time(12, 30),
                     "meeting_url": "https://meet.google.com/visionfusion-futurista",
-                    "joining_instructions": "Online session via Google Meet. Please keep microphones muted upon joining.",
+                    "joining_instructions": "Online session via Google Meet. Please keep microphones muted upon joining. (Date tentative)",
                     "xp_reward": 30,
                 },
                 {
-                    "title": "BugHunt - AI for University Life and Industry",
-                    "description": "An interactive workshop demonstrating how AI tools can support academic learning, research, assignments, presentations, and workplace productivity while promoting responsible AI usage.",
+                    "title": "Road to Role - Industry Exposes and Roles",
+                    "description": "An industry exposure session where IT professionals break down real-world engineering roles, team workflows, required skills, and career progression pathways.",
                     "session_type": "PHYSICAL",
-                    "session_date": date(2026, 12, 13),
-                    "start_time": time(14, 0),
-                    "end_time": time(16, 30),
-                    "venue": "Computer Center / Main Lab, Uva Wellassa University",
-                    "xp_reward": 30,
-                },
-                {
-                    "title": "Road to Role - IT Career Pathway Discussions",
-                    "description": "A physical career guidance event where IT professionals explain different job roles, required skills, career progression, and industry expectations to help students plan their future careers.",
-                    "session_type": "PHYSICAL",
-                    "session_date": date(2026, 12, 14),
+                    "session_date": date(2026, 12, 12),
                     "start_time": time(9, 30),
                     "end_time": time(12, 30),
                     "venue": "Faculty Complex Hall A, Uva Wellassa University",
                     "xp_reward": 30,
                 },
+                {
+                    "title": "ITERA - Mock Interview Drive",
+                    "description": "A physical mock interview program where students practise technical and HR interviews with industry professionals and receive personalized feedback to improve their interview skills and confidence.",
+                    "session_type": "PHYSICAL",
+                    "session_date": date(2026, 12, 13),
+                    "start_time": time(9, 0),
+                    "end_time": time(13, 0),
+                    "venue": "Main Auditorium & Career Labs, Uva Wellassa University",
+                    "xp_reward": 30,
+                },
             ]
             for s_info in sessions_data:
                 db.add(EventSession(**s_info))
-            logger.info("5 Official Vision Fusion 2.0 IT sessions seeded.")
+            logger.info("4 Official Vision Fusion 2.0 IT sessions seeded.")
 
         # 3. Seed Default Benchmark Quiz if none exist
         if db.query(Quiz).count() == 0:

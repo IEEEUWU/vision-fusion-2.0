@@ -10,8 +10,8 @@ Organized jointly by:
 ## 🌟 Platform Highlights
 - **Autonomous Event Self-Participation (30% XP Budget):** Students self-declare participation during active sessions with ACID transaction integrity (+60 XP per session). No manual paperwork or QR codes.
 - **Adaptive Technical Quizzes (70% XP Budget):** Dynamic anti-cheat quiz player with server-side validation.
-- **Dynamic Character Evolution System:** 5 Official Character Stages (The Recruit $\rightarrow$ The Builder $\rightarrow$ The Pathfinder $\rightarrow$ The Intelligence Operative $\rightarrow$ The Vanguard) across 25 official pose assets with level-up celebration modal and live progression roadmap.
-- **Automated Digital Certificate Engine:** Cryptographically verified IEEE PDF Certificate generated on-the-fly with ReportLab vector graphics once a student crosses $\ge 35\%$ of total event XP (350+ XP).
+- **Dynamic Character Evolution System:** 4 Official Character Stages (The Recruit $\rightarrow$ The Builder $\rightarrow$ The Pathfinder $\rightarrow$ The Vanguard) across 20 official pose assets with level-up celebration modal and live progression roadmap.
+- **Automated Digital Certificate Engine:** Cryptographically verified IEEE PDF Certificate generated on-the-fly with ReportLab vector graphics once a student crosses $\ge 70\%$ of total event XP (280+ XP out of 400 XP).
 - **Live Operative Leaderboard:** Top 3 podium, tier filtering, and privacy-preserving rankings.
 
 ---
@@ -109,12 +109,11 @@ venv\Scripts\python.exe -m pytest -v
 
 ---
 
-## 📅 Official IT Events Schedule (December 10 - 14, 2026)
-1. **ITERA - Mock Interview Drive** (Physical | 2026-12-10 | Main Auditorium & Career Labs)
-2. **TechCareerX - Software Commercialization and Standards** (Online | 2026-12-11 | Google Meet)
-3. **Futurista - Future of IT** (Online | 2026-12-12 | Google Meet)
-4. **BugHunt - AI for University Life and Industry** (Physical | 2026-12-13 | Computer Center / Main Lab)
-5. **Road to Role - IT Career Pathway Discussions** (Physical | 2026-12-14 | Faculty Complex Hall A)
+## 📅 Official IT Events Schedule (Dates Tentative)
+1. **TechCareerX - Cybersecurity and Professional Ethics** (Online | Google Meet)
+2. **Futurista - CV Building and Career Guidance** (Online | Google Meet)
+3. **Road to Role - Industry Exposes and Roles** (Physical | Faculty Complex Hall A)
+4. **ITERA - Mock Interview Drive** (Physical | Main Auditorium & Career Labs)
 
 ---
 

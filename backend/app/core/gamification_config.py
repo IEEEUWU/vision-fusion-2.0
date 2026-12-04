@@ -6,7 +6,6 @@ class CharacterStage(str, Enum):
     THE_RECRUIT = "The Recruit"
     THE_BUILDER = "The Builder"
     THE_PATHFINDER = "The Pathfinder"
-    THE_INTELLIGENCE_OPERATIVE = "The Intelligence Operative"
     THE_VANGUARD = "The Vanguard"
 
 
@@ -18,14 +17,13 @@ class CharacterPose(str, Enum):
     FOCUSED = "focused"
 
 
-# Evolution Stage Definitions
-# Stage thresholds are percentages of Total Possible XP (default: 1000 XP)
+# Evolution Stage Definitions (4 Official Stages for 4 Events x 100 XP = 400 XP)
 STAGE_DEFINITIONS: List[Dict[str, Any]] = [
     {
         "stage": CharacterStage.THE_RECRUIT,
         "slug": "recruit",
         "min_percent": 0.0,
-        "max_percent": 19.99,
+        "max_percent": 24.99,
         "title": "The Recruit",
         "tagline": "Initiating the career journey",
         "description": "Every master begins as an apprentice. You have stepped into the technology arena.",
@@ -33,46 +31,37 @@ STAGE_DEFINITIONS: List[Dict[str, Any]] = [
     {
         "stage": CharacterStage.THE_BUILDER,
         "slug": "builder",
-        "min_percent": 20.0,
-        "max_percent": 39.99,
+        "min_percent": 25.0,
+        "max_percent": 49.99,
         "title": "The Builder",
         "tagline": "Forging core technical skills",
-        "description": "Assembling components, learning architectural patterns, and constructing modern solutions.",
+        "description": "Assembling components, learning core security & ethics, and constructing modern solutions.",
     },
     {
         "stage": CharacterStage.THE_PATHFINDER,
         "slug": "pathfinder",
-        "min_percent": 40.0,
+        "min_percent": 50.0,
         "max_percent": 69.99,
         "title": "The Pathfinder",
         "tagline": "Navigating modern tech horizons",
-        "description": "Career paths are unfolding. Assembling skills and heading towards certificate qualification.",
-    },
-    {
-        "stage": CharacterStage.THE_INTELLIGENCE_OPERATIVE,
-        "slug": "intelligence-operative",
-        "min_percent": 70.0,
-        "max_percent": 89.99,
-        "title": "The Intelligence Operative",
-        "tagline": "Mastering strategy & analytics (Certificate Unlocked!)",
-        "description": "350+ XP unlocked! Official IEEE Digital Certificate eligibility achieved.",
+        "description": "Career paths are unfolding. Mastering CV building, industry roles, and heading towards certificate qualification.",
     },
     {
         "stage": CharacterStage.THE_VANGUARD,
         "slug": "vanguard",
-        "min_percent": 90.0,
+        "min_percent": 70.0,
         "max_percent": 100.0,
         "title": "The Vanguard",
-        "tagline": "At the forefront of technical innovation",
-        "description": "The pinnacle of Vision Fusion 2.0. A proven leader in tech career readiness.",
+        "tagline": "At the forefront of technical innovation (Certificate Unlocked!)",
+        "description": "280+ XP unlocked! Official IEEE Digital Certificate eligibility achieved — a proven leader in tech career readiness.",
     },
 ]
 
 
-def calculate_character_stage(current_xp: int, total_possible_xp: int = 500) -> Dict[str, Any]:
+def calculate_character_stage(current_xp: int, total_possible_xp: int = 400) -> Dict[str, Any]:
     """Calculate character stage and progression metrics based on current XP."""
     if total_possible_xp <= 0:
-        total_possible_xp = 500
+        total_possible_xp = 400
 
     percent = (current_xp / total_possible_xp) * 100.0
     
@@ -112,6 +101,6 @@ def calculate_character_stage(current_xp: int, total_possible_xp: int = 500) -> 
         "next_stage": next_stage_info["stage"] if next_stage_info else None,
         "next_stage_title": next_stage_info["title"] if next_stage_info else "Max Stage Reached",
         "xp_to_next_stage": xp_to_next,
-        "is_certificate_eligible": current_xp >= 350,
+        "is_certificate_eligible": current_xp >= int(round(0.70 * total_possible_xp)),
     }
 

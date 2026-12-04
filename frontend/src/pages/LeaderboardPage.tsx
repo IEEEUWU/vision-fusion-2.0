@@ -32,7 +32,6 @@ import {
 const STAGE_FILTERS: { value: string; label: string }[] = [
   { value: 'all', label: 'All Tiers' },
   { value: 'vanguard', label: 'Vanguard' },
-  { value: 'intelligence-operative', label: 'Intel Operative' },
   { value: 'pathfinder', label: 'Pathfinder' },
   { value: 'builder', label: 'Builder' },
   { value: 'recruit', label: 'Recruit' },
@@ -445,7 +444,7 @@ export const LeaderboardPage: React.FC = () => {
                                 )}
                                 {entry.certificate_unlocked && (
                                   <span
-                                    title="IEEE Certificate Eligible (350+ XP)"
+                                    title="IEEE Certificate Eligible (280+ XP)"
                                     className="text-emerald-400 shrink-0"
                                   >
                                     <Award className="w-4 h-4" />

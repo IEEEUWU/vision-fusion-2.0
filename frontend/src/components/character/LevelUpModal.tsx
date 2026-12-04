@@ -52,7 +52,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
   if (!isOpen) return null;
 
   const meta = STAGES_METADATA[newStage] || STAGES_METADATA.recruit;
-  const isCertEligible = meta.minPercent >= 40 || totalXp >= 350;
+  const isCertEligible = meta.minPercent >= 70 || totalXp >= 280;
 
   return (
     <div
@@ -130,7 +130,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
           {isCertEligible && (
             <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Official Digital Certificate Eligibility Unlocked (&ge;70% XP / 350+ XP)!</span>
+              <span>Official Digital Certificate Eligibility Unlocked (&ge;70% XP / 280+ XP)!</span>
             </div>
           )}
         </div>

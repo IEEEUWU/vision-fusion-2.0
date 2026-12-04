@@ -211,11 +211,10 @@ export const QuizzesPage: React.FC = () => {
                 {(() => {
                   const getQuizStage = (quizTitle: string): CharacterStage => {
                     const t = (quizTitle || '').toLowerCase();
-                    if (t.includes('itera')) return 'recruit';
-                    if (t.includes('techcareerx') || t.includes('tech career') || t.includes('builder')) return 'builder';
-                    if (t.includes('futurista') || t.includes('pathfinder')) return 'pathfinder';
-                    if (t.includes('bughunt') || t.includes('bug hunt') || t.includes('operative')) return 'intelligence-operative';
-                    if (t.includes('road to role') || t.includes('vanguard') || t.includes('role')) return 'vanguard';
+                    if (t.includes('techcareerx') || t.includes('tech career') || t.includes('recruit')) return 'recruit';
+                    if (t.includes('futurista') || t.includes('builder')) return 'builder';
+                    if (t.includes('road to role') || t.includes('pathfinder') || t.includes('role')) return 'pathfinder';
+                    if (t.includes('itera') || t.includes('vanguard')) return 'vanguard';
                     return (user?.stage_slug as CharacterStage) || 'recruit';
                   };
                   const currentQuizStage = getQuizStage(activeQuiz.title);
@@ -269,7 +268,7 @@ export const QuizzesPage: React.FC = () => {
                   <div className="px-3 border-l border-cyber-border">
                     <span className="text-slate-400 block text-[10px] uppercase">New Total XP</span>
                     <span className="text-base font-bold text-amber-400">
-                      {quizResult.new_total_xp} / 500 XP
+                      {quizResult.new_total_xp} / 400 XP
                     </span>
                   </div>
                 </div>

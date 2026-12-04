@@ -2,7 +2,6 @@ export type CharacterStage =
   | 'recruit'
   | 'builder'
   | 'pathfinder'
-  | 'intelligence-operative'
   | 'vanguard';
 
 export type CharacterPose =
@@ -29,7 +28,7 @@ export const STAGES_METADATA: Record<CharacterStage, StageMeta> = {
     title: 'The Recruit',
     tagline: 'Initiating Tech Career Journey',
     minPercent: 0,
-    maxPercent: 20,
+    maxPercent: 25,
     color: '#38bdf8',
     glowClass: 'shadow-glow-cyan',
     badgeClass: 'bg-sky-500/10 text-sky-400 border-sky-500/30',
@@ -38,8 +37,8 @@ export const STAGES_METADATA: Record<CharacterStage, StageMeta> = {
     stage: 'builder',
     title: 'The Builder',
     tagline: 'Forging Core Technical Skills',
-    minPercent: 20,
-    maxPercent: 40,
+    minPercent: 25,
+    maxPercent: 50,
     color: '#06b6d4',
     glowClass: 'shadow-glow-cyan',
     badgeClass: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30',
@@ -48,27 +47,17 @@ export const STAGES_METADATA: Record<CharacterStage, StageMeta> = {
     stage: 'pathfinder',
     title: 'The Pathfinder',
     tagline: 'Navigating New Tech Horizons',
-    minPercent: 40,
+    minPercent: 50,
     maxPercent: 70,
     color: '#10b981',
     glowClass: 'shadow-glow-emerald',
     badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
   },
-  'intelligence-operative': {
-    stage: 'intelligence-operative',
-    title: 'The Intelligence Operative',
-    tagline: 'Mastering Strategy & Problem Solving (Cert Unlocked)',
-    minPercent: 70,
-    maxPercent: 90,
-    color: '#a855f7',
-    glowClass: 'shadow-glow-purple',
-    badgeClass: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
-  },
   'vanguard': {
     stage: 'vanguard',
     title: 'The Vanguard',
-    tagline: 'Leading the Technological Frontier',
-    minPercent: 90,
+    tagline: 'Leading the Technological Frontier (Cert Unlocked)',
+    minPercent: 70,
     maxPercent: 100,
     color: '#f59e0b',
     glowClass: 'shadow-glow-purple',
@@ -97,13 +86,6 @@ export const CHARACTER_ASSET_PATHS: Record<CharacterStage, Record<CharacterPose,
     celebrating: '/assets/characters/pathfinder/pose_3.jpg',
     quizzing: '/assets/characters/pathfinder/pose_4.jpg',
     focused: '/assets/characters/pathfinder/pose_5.jpg',
-  },
-  'intelligence-operative': {
-    idle: '/assets/characters/intelligence-operative/pose_1.jpg',
-    active: '/assets/characters/intelligence-operative/pose_2.jpg',
-    celebrating: '/assets/characters/intelligence-operative/pose_3.jpg',
-    quizzing: '/assets/characters/intelligence-operative/pose_4.jpg',
-    focused: '/assets/characters/intelligence-operative/pose_5.jpg',
   },
   'vanguard': {
     idle: '/assets/characters/vanguard/pose_1.jpg',
