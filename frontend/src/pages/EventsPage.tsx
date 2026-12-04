@@ -23,7 +23,8 @@ import {
   LogIn,
   Check,
   Shield,
-  Edit2
+  Edit2,
+  Lock
 } from 'lucide-react';
 
 export const EventsPage: React.FC = () => {
@@ -299,6 +300,10 @@ export const EventsPage: React.FC = () => {
                     ) : session.has_participated ? (
                       <div className="w-full py-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold flex items-center justify-center gap-1.5 shadow-glow-emerald">
                         <Check className="w-4 h-4" /> Participation Claimed (+{session.xp_reward} XP)
+                      </div>
+                    ) : session.is_locked ? (
+                      <div className="w-full py-2.5 px-3 rounded-lg bg-slate-900/90 border border-slate-700/80 text-slate-400 text-xs font-mono font-bold flex items-center justify-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" /> Locked Until Event Starts
                       </div>
                     ) : isAuthenticated ? (
                       <button

@@ -43,4 +43,5 @@ class SessionRead(SessionBase):
     # User-specific participation state (computed dynamically when authenticated)
     has_participated: bool = False
     declared_at: Optional[datetime] = None
+    is_locked: bool = False
 

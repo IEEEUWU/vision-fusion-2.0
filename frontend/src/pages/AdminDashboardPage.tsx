@@ -1044,7 +1044,7 @@ export const AdminDashboardPage: React.FC = () => {
         {/* ============================================================== */}
         {isAddModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-            <div className="cyber-card p-6 w-full max-w-lg border-cyan-500/50 relative shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="cyber-card p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto border-cyan-500/50 relative shadow-2xl animate-in fade-in zoom-in-95 duration-200">
               <div className="flex items-center justify-between pb-4 border-b border-cyber-border mb-4">
                 <div className={`flex items-center gap-2 font-mono text-sm font-bold ${addForm.role === 'ADMIN' ? 'text-amber-300' : 'text-cyan-300'}`}>
                   {addForm.role === 'ADMIN' ? (
@@ -1247,7 +1247,7 @@ export const AdminDashboardPage: React.FC = () => {
         {/* ============================================================== */}
         {editingStudent && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-            <div className="cyber-card p-6 w-full max-w-lg border-purple-500/50 relative shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="cyber-card p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto border-purple-500/50 relative shadow-2xl animate-in fade-in zoom-in-95 duration-200">
               <div className="flex items-center justify-between pb-4 border-b border-cyber-border mb-4">
                 <div className="flex items-center gap-2 text-purple-300 font-mono text-sm font-bold">
                   <Edit2 className="w-4 h-4 text-purple-400" /> Edit Student Record
@@ -1385,7 +1385,7 @@ export const AdminDashboardPage: React.FC = () => {
         {/* ============================================================== */}
         {viewingStudent && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-            <div className="cyber-card p-6 w-full max-w-lg border-cyan-500/50 relative shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="cyber-card p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto border-cyan-500/50 relative shadow-2xl animate-in fade-in zoom-in-95 duration-200">
               <div className="flex items-center justify-between pb-4 border-b border-cyber-border mb-4">
                 <div className="flex items-center gap-2 text-cyan-300 font-mono text-sm font-bold">
                   <Eye className="w-4 h-4 text-cyan-400" /> Operative Dossier

@@ -232,7 +232,7 @@ export const LandingPage: React.FC = () => {
                       <div>
                         <div className="font-semibold text-sm">{meta.title}</div>
                         <div className="text-xs font-mono text-slate-500">
-                          {meta.minPercent}% - {meta.maxPercent}% Total XP ({meta.minPercent * 10} - {meta.maxPercent * 10} XP)
+                          {meta.minPercent}% - {meta.maxPercent}% Total XP ({Math.round(meta.minPercent * 4)} - {Math.round(meta.maxPercent * 4)} XP)
                         </div>
                       </div>
                       {active && <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />}

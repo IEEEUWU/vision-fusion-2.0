@@ -9,6 +9,7 @@ from app.models.user import User
 from app.schemas.session import SessionRead
 from app.core.security import decode_access_token
 from app.core.config import settings
+from app.core.gamification_config import is_session_started
 
 router = APIRouter()
 oauth2_optional_scheme = OAuth2PasswordBearer(
@@ -74,6 +75,7 @@ def get_sessions(
             "created_at": s.created_at,
             "has_participated": s.id in user_attendance,
             "declared_at": user_attendance.get(s.id),
+            "is_locked": not is_session_started(s),
         }
         results.append(s_dict)
 
@@ -122,5 +124,6 @@ def get_session(
         "created_at": session_obj.created_at,
         "has_participated": has_participated,
         "declared_at": declared_at,
+        "is_locked": not is_session_started(session_obj),
     }
 

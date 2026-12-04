@@ -74,8 +74,8 @@ export const AddQuestionModal: React.FC<AddQuestionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="cyber-card w-full max-w-lg p-6 border-purple-500/40 relative">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+      <div className="cyber-card w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 border-purple-500/40 relative">
         <button
           type="button"
           onClick={onClose}

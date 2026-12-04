@@ -11,6 +11,8 @@ from app.models.quiz import Quiz
 from app.models.question import Question
 from app.models.quiz_attempt import QuizAttempt
 from app.models.xp_transaction import XPTransaction
+from app.models.session import EventSession
+from app.models.attendance import Attendance
 from app.schemas.quiz import (
     QuizSummary,
     QuizDetail,
@@ -20,10 +22,51 @@ from app.schemas.quiz import (
 )
 from app.api.deps import get_current_user
 from app.api.v1.endpoints.sessions import get_optional_user
-from app.core.gamification_config import calculate_character_stage
+from app.core.gamification_config import calculate_character_stage, is_session_started
 from app.core.config import settings
 
 router = APIRouter()
+
+
+def _get_quiz_lock_status(
+    db: Session,
+    quiz: Quiz,
+    current_user: Optional[User],
+    sessions_map: Optional[dict] = None,
+    attended_session_ids: Optional[set] = None,
+) -> tuple[bool, Optional[str]]:
+    """Determine if a quiz is locked for the current user (Admins are never locked)."""
+    if current_user and current_user.role == "ADMIN":
+        return False, None
+
+    if not quiz.session_id:
+        return False, None
+
+    session_obj = (
+        sessions_map.get(quiz.session_id)
+        if sessions_map is not None
+        else db.query(EventSession).filter(EventSession.id == quiz.session_id).first()
+    )
+    if session_obj and not is_session_started(session_obj):
+        return True, "Locked until event starts"
+
+    if current_user:
+        if attended_session_ids is not None:
+            has_attended = quiz.session_id in attended_session_ids
+        else:
+            has_attended = (
+                db.query(Attendance)
+                .filter(
+                    Attendance.user_id == current_user.id,
+                    Attendance.session_id == quiz.session_id,
+                )
+                .first()
+                is not None
+            )
+        if not has_attended:
+            return True, "Mark attendance ('I Participated') first to unlock"
+
+    return False, None
 
 
 @router.get("", response_model=List[QuizSummary])
@@ -42,8 +85,16 @@ def get_quizzes(
         .all()
     )
 
+    sessions_map = {s.id: s for s in db.query(EventSession).all()}
+    attended_session_ids = set()
     user_attempts = {}
     if current_user:
+        attended_session_ids = {
+            att.session_id
+            for att in db.query(Attendance.session_id)
+            .filter(Attendance.user_id == current_user.id)
+            .all()
+        }
         attempts = (
             db.query(QuizAttempt)
             .filter(QuizAttempt.user_id == current_user.id)
@@ -58,6 +109,9 @@ def get_quizzes(
     for q in quizzes:
         q_count = db.query(Question).filter(Question.quiz_id == q.id).count()
         att = user_attempts.get(q.id)
+        is_locked, lock_reason = _get_quiz_lock_status(
+            db, q, current_user, sessions_map=sessions_map, attended_session_ids=attended_session_ids
+        )
 
         results.append({
             "id": q.id,
@@ -72,6 +126,8 @@ def get_quizzes(
             "user_percentage": att.percentage if att else None,
             "has_passed": att.passed if att else False,
             "xp_earned": att.xp_awarded if att else 0,
+            "is_locked": is_locked,
+            "lock_reason": lock_reason,
         })
 
     return results
@@ -92,6 +148,13 @@ def get_quiz_detail(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Quiz not found or is currently inactive."
+        )
+
+    is_locked, lock_reason = _get_quiz_lock_status(db, quiz, current_user)
+    if is_locked:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=lock_reason or "This quiz is currently locked."
         )
 
     questions = (
@@ -160,6 +223,14 @@ def submit_quiz(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Administrator accounts cannot submit quizzes or gain student XP."
+        )
+
+    # 0b. Enforce event started & attendance lock
+    is_locked, lock_reason = _get_quiz_lock_status(db, quiz, current_user)
+    if is_locked:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=lock_reason or "This quiz is currently locked."
         )
 
     # Check if student already completed this quiz (if retakes prohibited)

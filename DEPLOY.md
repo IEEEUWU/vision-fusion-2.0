@@ -20,7 +20,8 @@ This guide provides the exact step-by-step order to deploy **Vision Fusion 2.0**
 
 1. Go to [neon.tech](https://neon.tech) and sign in with GitHub.
 2. Click **Create a project**:
-   - **Project Name:** `vision-fusion-2`
+   - **Project Name:** `thundeR2001@
+   `
    - **Postgres Version:** `16` (or latest)
    - **Region:** Closest region (e.g., Singapore `ap-southeast-1`)
 3. Copy the **Connection String** (it looks like):
@@ -34,8 +35,8 @@ This guide provides the exact step-by-step order to deploy **Vision Fusion 2.0**
 ## ⚙️ Step 2: Backend Deployment (Render.com — Free)
 
 1. Go to [render.com](https://render.com) and sign in with GitHub.
-2. Click **New +** → **Web Service**.
-3. Connect your GitHub repository: `Ravindu08/vision-fusion-2.0`.
+2. Click **New +** → **Web Service**. Connect your GitHub repository: `Ravindu08/vision-fusion-2.0`.
+3.
 4. Configure the service settings:
    - **Name:** `vision-fusion-api`
    - **Branch:** `main`

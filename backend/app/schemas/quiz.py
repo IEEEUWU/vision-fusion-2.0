@@ -65,6 +65,8 @@ class QuizSummary(BaseModel):
     user_percentage: Optional[float] = None
     has_passed: bool = False
     xp_earned: int = 0
+    is_locked: bool = False
+    lock_reason: Optional[str] = None
 
 
 # Detailed Quiz View with Questions

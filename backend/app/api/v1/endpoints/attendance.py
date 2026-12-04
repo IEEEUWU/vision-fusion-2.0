@@ -11,7 +11,7 @@ from app.models.attendance import Attendance
 from app.models.xp_transaction import XPTransaction
 from app.schemas.attendance import AttendanceDeclareResponse, AttendanceRecord
 from app.api.deps import get_current_user
-from app.core.gamification_config import calculate_character_stage
+from app.core.gamification_config import calculate_character_stage, is_session_started
 from app.core.config import settings
 
 router = APIRouter()
@@ -48,6 +48,12 @@ def declare_participation(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Event session not found or inactive."
+        )
+
+    if not is_session_started(session_obj):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This event has not started yet. Attendance will unlock when the event begins."
         )
 
     # 2. Check if participation has already been claimed

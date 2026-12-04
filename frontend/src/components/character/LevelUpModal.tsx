@@ -67,7 +67,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
 
       {/* Main Modal Card */}
       <div
-        className="relative w-full max-w-lg cyber-card p-6 md:p-8 text-center border-2 border-cyan-400/60 shadow-[0_0_50px_rgba(0,240,255,0.4)] overflow-hidden animate-scale-up"
+        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto cyber-card p-6 md:p-8 text-center border-2 border-cyan-400/60 shadow-[0_0_50px_rgba(0,240,255,0.4)] animate-scale-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top-Right Dismiss Button */}

@@ -1,5 +1,21 @@
 from enum import Enum
 from typing import Dict, Any, List
+from datetime import datetime, timezone, timedelta
+
+
+def is_session_started(session) -> bool:
+    """Return True only when the session has a confirmed date/time that has started (Sri Lanka UTC+5:30)."""
+    if not session or not getattr(session, "session_date", None):
+        return False
+    # Placeholder TBA dates (year >= 2099) are always locked until Admin sets a real date
+    if session.session_date.year >= 2099:
+        return False
+    now_sl = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+    if session.session_date > now_sl.date():
+        return False
+    if session.session_date == now_sl.date() and getattr(session, "start_time", None):
+        return now_sl.time() >= session.start_time
+    return True
 
 
 class CharacterStage(str, Enum):

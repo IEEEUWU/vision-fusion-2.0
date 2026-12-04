@@ -40,21 +40,33 @@ def init_db():
             db.add(admin)
             logger.info("Admin account seeded: admin@visionfusion.ieee.lk")
 
-        # Seed Active Demo Student if not exists
-        student = db.query(User).filter(User.email == "tharushagimhan01@gmail.com").first()
-        if not student:
-            student = User(
-                full_name="Tharusha Gimhan",
-                email="tharushagimhan01@gmail.com",
-                password_hash=get_password_hash("Password123!"),
-                university="Uva Wellassa University",
-                student_id="UWU/CST/20/001",
-                role="STUDENT",
-                character_stage="The Vanguard",
-                total_xp=320,
-            )
-            db.add(student)
-            logger.info("Demo student seeded: tharushagimhan01@gmail.com")
+        # Seed 2 Sample Demo Students if no students exist yet
+        if db.query(User).filter(User.role == "STUDENT").count() == 0:
+            sample_students = [
+                User(
+                    full_name="Nethmi Perera",
+                    email="nethmi.sample@uwu.ac.lk",
+                    password_hash=get_password_hash("Password123!"),
+                    university="Uva Wellassa University",
+                    student_id="UWU/CST/22/014",
+                    role="STUDENT",
+                    character_stage="The Vanguard",
+                    total_xp=310,
+                ),
+                User(
+                    full_name="Kasun Bandara",
+                    email="kasun.sample@uwu.ac.lk",
+                    password_hash=get_password_hash("Password123!"),
+                    university="Uva Wellassa University",
+                    student_id="UWU/IIT/22/028",
+                    role="STUDENT",
+                    character_stage="The Pathfinder",
+                    total_xp=220,
+                ),
+            ]
+            for s in sample_students:
+                db.add(s)
+            logger.info("Sample demo students seeded: Nethmi Perera, Kasun Bandara")
 
         # 2. Seed Default Benchmark Event Sessions if none exist
         if db.query(EventSession).count() == 0:

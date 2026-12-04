@@ -14,5 +14,6 @@ export interface EventSession {
   created_at?: string;
   has_participated?: boolean;
   declared_at?: string | null;
+  is_locked?: boolean;
 }
 

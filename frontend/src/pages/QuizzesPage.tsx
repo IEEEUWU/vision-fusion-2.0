@@ -20,7 +20,8 @@ import {
   Shield,
   Plus,
   XCircle,
-  Edit2
+  Edit2,
+  Lock
 } from 'lucide-react';
 
 export const QuizzesPage: React.FC = () => {
@@ -563,6 +564,11 @@ export const QuizzesPage: React.FC = () => {
                               <RotateCcw className="w-3.5 h-3.5" /> Try Again to Boost XP (+{quiz.xp_reward - quiz.xp_earned} XP remaining)
                             </button>
                           )
+                        ) : quiz.is_locked ? (
+                          <div className="w-full py-2.5 px-3 rounded-lg bg-slate-900/90 border border-slate-700/80 text-slate-400 text-xs font-mono font-bold flex items-center justify-center gap-1.5 text-center">
+                            <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                            <span>{quiz.lock_reason || 'Locked Until Event Starts'}</span>
+                          </div>
                         ) : (
                           <button
                             onClick={() => handleStartQuiz(quiz.id)}

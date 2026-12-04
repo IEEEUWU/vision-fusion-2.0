@@ -314,11 +314,11 @@ export const DashboardPage: React.FC = () => {
         <div>
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-xs font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1.5 font-bold">
-              <Award className="w-3.5 h-3.5 text-cyan-400" /> Select Career Event (5 Official Sessions):
+              <Award className="w-3.5 h-3.5 text-cyan-400" /> Select Career Event (4 Official Sessions):
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {sessions.map((sess, idx) => {
               const isSelected = sess.id === currentSession?.id;
               const isDone = isSessionCompleted(sess.id);
@@ -460,8 +460,18 @@ export const DashboardPage: React.FC = () => {
                 </div>
 
                 {/* DYNAMIC ACTION BUTTONS PER STEP */}
-                {/* 1. If NOT Participated yet: Prominent "I Participated" Button */}
-                {!hasAttended ? (
+                {/* 1. If Event Not Started Yet (Locked): Show Lock Banner */}
+                {currentSession.is_locked ? (
+                  <div className="space-y-3">
+                    <div className="w-full py-4 px-4 rounded-xl bg-slate-900/90 border border-slate-700/80 text-slate-300 text-xs sm:text-sm font-mono font-bold flex items-center justify-center gap-2.5 text-center">
+                      <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+                      <span>Locked Until Event Starts — Attendance & Quiz Open Soon</span>
+                    </div>
+                    <p className="text-[11px] font-mono text-slate-500 text-center">
+                      *Once this session begins, you can claim "I Participated" (+30 XP) and unlock the Quiz Arena.
+                    </p>
+                  </div>
+                ) : !hasAttended ? (
                   <div className="space-y-3">
                     <button
                       onClick={handleParticipate}

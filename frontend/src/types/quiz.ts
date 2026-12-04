@@ -19,6 +19,8 @@ export interface QuizSummary {
   user_percentage: number | null;
   has_passed: boolean;
   xp_earned: number;
+  is_locked?: boolean;
+  lock_reason?: string | null;
 }
 
 export interface QuizDetail extends QuizSummary {
