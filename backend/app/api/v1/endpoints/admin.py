@@ -17,7 +17,7 @@ from app.models.certificate import Certificate
 from app.api.deps import get_current_admin
 from app.core.config import settings
 from app.core.security import get_password_hash
-from app.core.gamification_config import calculate_character_stage
+from app.core.gamification_config import calculate_character_stage, is_session_started
 from app.schemas.admin import (
     AdminStats,
     AdminUserItem,
@@ -392,6 +392,27 @@ def export_students_csv(
     )
 
 
+def _serialize_session_admin(s: EventSession) -> dict:
+    return {
+        "id": s.id,
+        "title": s.title,
+        "description": s.description,
+        "session_type": s.session_type,
+        "session_date": s.session_date,
+        "start_time": s.start_time,
+        "end_time": s.end_time,
+        "venue": s.venue,
+        "meeting_url": s.meeting_url,
+        "joining_instructions": s.joining_instructions,
+        "xp_reward": s.xp_reward,
+        "is_active": s.is_active,
+        "created_at": s.created_at,
+        "has_participated": False,
+        "declared_at": None,
+        "is_locked": not is_session_started(s),
+    }
+
+
 @router.get("/sessions", response_model=List[SessionRead])
 def list_all_sessions_admin(
     db: Session = Depends(get_db),
@@ -403,7 +424,7 @@ def list_all_sessions_admin(
         .order_by(EventSession.session_date.asc(), EventSession.start_time.asc())
         .all()
     )
-    return sessions
+    return [_serialize_session_admin(s) for s in sessions]
 
 
 @router.post("/sessions", response_model=SessionRead, status_code=status.HTTP_201_CREATED)
@@ -442,7 +463,7 @@ def create_session(
     db.add(new_session)
     db.commit()
     db.refresh(new_session)
-    return new_session
+    return _serialize_session_admin(new_session)
 
 
 @router.put("/sessions/{session_id}", response_model=SessionRead)
@@ -478,7 +499,7 @@ def update_session(
     if session_in.end_time is not None:
         target.end_time = session_in.end_time
 
-    if target.end_time <= target.start_time:
+    if target.session_date.year < 2099 and target.end_time <= target.start_time:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="End time must be after start time.")
 
     if session_in.venue is not None:
@@ -494,7 +515,7 @@ def update_session(
 
     db.commit()
     db.refresh(target)
-    return target
+    return _serialize_session_admin(target)
 
 
 @router.delete("/sessions/{session_id}")

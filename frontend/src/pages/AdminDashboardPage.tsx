@@ -10,6 +10,7 @@ import {
   type AdminUserCreate,
   type AdminUserUpdate,
 } from '../services/adminService';
+import type { EventSession } from '../types/event';
 import {
   Shield,
   Users,
@@ -36,6 +37,10 @@ import {
   Hash,
   ArrowRight,
   ExternalLink,
+  Lock,
+  Unlock,
+  MapPin,
+  Video,
 } from 'lucide-react';
 
 const STAGE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
@@ -75,6 +80,9 @@ export const AdminDashboardPage: React.FC = () => {
   // Add Student Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isAddSessionModalOpen, setIsAddSessionModalOpen] = useState(false);
+  const [editingSession, setEditingSession] = useState<EventSession | null>(null);
+  const [sessions, setSessions] = useState<EventSession[]>([]);
+  const [togglingSessionId, setTogglingSessionId] = useState<string | null>(null);
   const [isAddQuizModalOpen, setIsAddQuizModalOpen] = useState(false);
   const [addForm, setAddForm] = useState<AdminUserCreate>({
     full_name: '',
@@ -119,17 +127,19 @@ export const AdminDashboardPage: React.FC = () => {
     else setLoading(true);
 
     try {
-      const [statsRes, usersRes] = await Promise.all([
+      const [statsRes, usersRes, sessionsRes] = await Promise.all([
         adminService.getStats(),
         adminService.getUsers({
           search: searchTerm.trim() || undefined,
           stage: stageFilter !== 'all' ? stageFilter : undefined,
           limit: 200,
         }),
+        adminService.getSessions(),
       ]);
       setStats(statsRes);
       setStudents(usersRes.users);
       setTotalStudents(usersRes.total);
+      setSessions(sessionsRes);
     } catch (err) {
       console.error('Failed to load admin dashboard data', err);
       showToast('error', 'Failed to retrieve administrative data.');
@@ -417,7 +427,10 @@ export const AdminDashboardPage: React.FC = () => {
 
               {/* Add Session Action */}
               <button
-                onClick={() => setIsAddSessionModalOpen(true)}
+                onClick={() => {
+                  setEditingSession(null);
+                  setIsAddSessionModalOpen(true);
+                }}
                 className="px-4 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500/25 hover:border-cyan-400 text-cyan-300 font-bold text-xs font-mono flex items-center gap-2 transition-all cursor-pointer"
               >
                 <CalendarPlus className="w-4 h-4" />
@@ -584,6 +597,135 @@ export const AdminDashboardPage: React.FC = () => {
               Filter <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
             </span>
           </button>
+        </div>
+
+        {/* Event Sessions & Lock Control Panel */}
+        <div className="cyber-card p-5 space-y-4 border-cyan-500/30">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-cyber-border">
+            <div>
+              <h2 className="text-sm font-bold font-mono uppercase tracking-wider text-cyan-300 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-cyan-400" /> Event Sessions &amp; Lock Control ({sessions.length})
+              </h2>
+              <p className="text-[11px] text-slate-400 font-sans mt-0.5">
+                Edit event title, date, time, venue, Google Meet URL, or unlock/lock attendance &amp; quizzes directly from here.
+              </p>
+            </div>
+            <button
+              onClick={() => {
+                setEditingSession(null);
+                setIsAddSessionModalOpen(true);
+              }}
+              className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+            >
+              <CalendarPlus className="w-3.5 h-3.5" /> New Event
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {sessions.map((sess) => {
+              const isLocked = Boolean(sess.is_locked);
+              const isTba = sess.session_date.startsWith('2099-');
+              return (
+                <div
+                  key={sess.id}
+                  className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-slate-900 border border-slate-700 text-slate-300 flex items-center gap-1">
+                        {sess.session_type === 'ONLINE' ? (
+                          <Video className="w-3 h-3 text-cyan-400" />
+                        ) : (
+                          <MapPin className="w-3 h-3 text-emerald-400" />
+                        )}
+                        {sess.session_type}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold flex items-center gap-1 border ${
+                          isLocked
+                            ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                            : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                        }`}
+                      >
+                        {isLocked ? <Lock className="w-2.5 h-2.5" /> : <Unlock className="w-2.5 h-2.5" />}
+                        {isLocked ? 'Locked' : 'Unlocked (Live)'}
+                      </span>
+                    </div>
+
+                    <div className="text-sm font-bold text-slate-100 line-clamp-1">{sess.title}</div>
+                    <div className="text-[11px] font-mono text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span>{isTba ? 'Date: To Be Announced' : `Date: ${sess.session_date}`}</span>
+                      <span>
+                        {isTba ? 'Time: TBA' : `${sess.start_time.slice(0, 5)} - ${sess.end_time.slice(0, 5)}`}
+                      </span>
+                      <span className="truncate max-w-[220px]">
+                        {sess.session_type === 'ONLINE'
+                          ? sess.meeting_url || 'Meet Link: TBA'
+                          : sess.venue || 'Venue: TBA'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingSession(sess);
+                        setIsAddSessionModalOpen(true);
+                      }}
+                      className="flex-1 py-1.5 px-3 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" /> Edit Details
+                    </button>
+                    <button
+                      type="button"
+                      disabled={togglingSessionId === sess.id}
+                      onClick={async () => {
+                        setTogglingSessionId(sess.id);
+                        try {
+                          const today = new Date().toISOString().slice(0, 10);
+                          const updated = await adminService.updateSession(
+                            sess.id,
+                            isLocked
+                              ? { session_date: today, start_time: '00:00', end_time: '23:59' }
+                              : { session_date: '2099-12-01', start_time: '00:00', end_time: '00:00' }
+                          );
+                          setSessions((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+                          showToast(
+                            'success',
+                            isLocked
+                              ? `'${sess.title}' unlocked! Students can now mark attendance & take its quiz.`
+                              : `'${sess.title}' locked (To Be Announced).`
+                          );
+                        } catch (err: any) {
+                          showToast('error', err.response?.data?.detail || 'Failed to update event lock status.');
+                        } finally {
+                          setTogglingSessionId(null);
+                        }
+                      }}
+                      className={`py-1.5 px-3 rounded-lg border text-xs font-mono font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                        isLocked
+                          ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-300'
+                          : 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/40 text-amber-300'
+                      }`}
+                    >
+                      {togglingSessionId === sess.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : isLocked ? (
+                        <>
+                          <Unlock className="w-3.5 h-3.5" /> Unlock Now
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="w-3.5 h-3.5" /> Lock (TBA)
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Filter, Search & Sorting Control Center */}
@@ -1534,9 +1676,19 @@ export const AdminDashboardPage: React.FC = () => {
 
         <AddSessionModal
           isOpen={isAddSessionModalOpen}
-          onClose={() => setIsAddSessionModalOpen(false)}
-          onCreated={(created) => {
-            showToast('success', `Session '${created.title}' created!`);
+          editingSession={editingSession}
+          onClose={() => {
+            setIsAddSessionModalOpen(false);
+            setEditingSession(null);
+          }}
+          onCreated={(saved) => {
+            if (editingSession) {
+              setSessions((prev) => prev.map((s) => (s.id === saved.id ? saved : s)));
+              showToast('success', `Event '${saved.title}' updated!`);
+            } else {
+              setSessions((prev) => [...prev, saved]);
+              showToast('success', `Session '${saved.title}' created!`);
+            }
             adminService.getStats().then(setStats).catch(() => {});
           }}
         />

@@ -78,7 +78,8 @@ export const AddSessionModal: React.FC<AddSessionModalProps> = ({
       setError('Date, start time, and end time are required.');
       return;
     }
-    if (form.end_time <= form.start_time) {
+    const isTbaDate = form.session_date.startsWith('2099-');
+    if (!isTbaDate && form.end_time <= form.start_time) {
       setError('End time must be after start time.');
       return;
     }
@@ -115,7 +116,7 @@ export const AddSessionModal: React.FC<AddSessionModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-      <div className="cyber-card w-full max-w-xl p-6 border-cyan-500/40 relative my-8">
+      <div className="cyber-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 border-cyan-500/40 relative my-8">
         <button
           type="button"
           onClick={onClose}
@@ -222,7 +223,32 @@ export const AddSessionModal: React.FC<AddSessionModalProps> = ({
             </div>
           </div>
 
-          {/* Date and Time */}
+          {/* TBA Quick Toggle + Date and Time */}
+          <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <span className="text-xs font-mono font-bold text-slate-200 block">
+                Schedule Status: {form.session_date.startsWith('2099-') ? 'To Be Announced (Locked)' : 'Confirmed Date & Time'}
+              </span>
+              <span className="text-[11px] text-slate-400 font-sans">
+                Events with TBA dates keep Attendance &amp; Quizzes locked until you set a real date.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (form.session_date.startsWith('2099-')) {
+                  const today = new Date().toISOString().slice(0, 10);
+                  setForm((p) => ({ ...p, session_date: today, start_time: '09:00', end_time: '17:00' }));
+                } else {
+                  setForm((p) => ({ ...p, session_date: '2099-12-01', start_time: '00:00', end_time: '00:00' }));
+                }
+              }}
+              className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold shrink-0 cursor-pointer"
+            >
+              {form.session_date.startsWith('2099-') ? 'Set Real Date' : 'Set as TBA'}
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
