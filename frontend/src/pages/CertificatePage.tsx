@@ -97,53 +97,80 @@ export const CertificatePage: React.FC = () => {
           </div>
         ) : status && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left: Certificate Preview Frame */}
-            <div className="lg:col-span-7 cyber-card p-6 md:p-8 relative overflow-hidden border-2 border-cyan-500/40 shadow-[0_0_35px_rgba(0,240,255,0.25)]">
-              {/* Corner Accents */}
-              <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-cyan-400" />
-              <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-cyan-400" />
-              <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-cyan-400" />
-              <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-cyan-400" />
-
-              {/* Certificate Mockup Visual */}
-              <div className="p-6 md:p-8 rounded-xl bg-cyber-dark/90 border border-cyber-border text-center space-y-4">
-                <div className="inline-flex items-center gap-2 text-xs font-mono text-cyan-400 uppercase tracking-widest font-bold">
-                  <Shield className="w-4 h-4 text-cyan-400" /> IEEE Official Certificate
+            {/* Left: Certificate Details & Eligibility Guide (No visual template preview) */}
+            <div className="lg:col-span-7 cyber-card p-6 md:p-8 space-y-6 border-cyan-500/30">
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-cyber-border">
+                <div>
+                  <div className="inline-flex items-center gap-2 text-xs font-mono text-cyan-400 uppercase tracking-wider font-bold mb-1.5">
+                    <Shield className="w-4 h-4 text-cyan-400" /> Official Certification Details
+                  </div>
+                  <h2 className="text-xl md:text-2xl font-extrabold text-slate-100">
+                    Vision Fusion 2.0 – Certificate of Achievement
+                  </h2>
                 </div>
+                <span
+                  className={`px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase border shrink-0 ${
+                    status.is_eligible
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                      : 'bg-slate-900 text-slate-400 border-slate-700'
+                  }`}
+                >
+                  {status.is_eligible ? 'Unlocked' : 'Locked'}
+                </span>
+              </div>
 
-                <h3 className="text-xl md:text-2xl font-black cyber-gradient-text font-display uppercase tracking-wider">
-                  Vision Fusion 2.0 – Tech Career Week
-                </h3>
-
-                <p className="text-[11px] text-slate-400 font-mono">
-                  This Certificate of Achievement is presented to
+              <div className="space-y-4 text-sm text-slate-300 font-sans leading-relaxed">
+                <p>
+                  This official digital certificate recognizes students who actively participate in{' '}
+                  <span className="text-cyan-300 font-semibold">Vision Fusion 2.0 – Tech Career Week</span>{' '}
+                  and demonstrate their technical &amp; career readiness across the 4 official sessions.
                 </p>
 
-                <div className="text-xl md:text-2xl font-bold text-white tracking-wide border-b border-cyber-border/80 pb-3 max-w-sm mx-auto font-display">
-                  {user.full_name}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1">
+                    <div className="text-[11px] font-mono uppercase text-cyan-400 font-bold">
+                      Issuing Bodies
+                    </div>
+                    <div className="text-xs text-slate-200 font-semibold">
+                      IEEE IAS Student Branch Chapter &amp; IEEE WIE Affinity Group
+                    </div>
+                    <div className="text-[11px] text-slate-400 font-mono">
+                      Uva Wellassa University
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1">
+                    <div className="text-[11px] font-mono uppercase text-emerald-400 font-bold">
+                      Qualification Threshold
+                    </div>
+                    <div className="text-xs text-slate-200 font-semibold">
+                      70%+ Total XP (280+ XP out of 400 XP)
+                    </div>
+                    <div className="text-[11px] text-slate-400 font-mono">
+                      Attendance (30 XP) + Quizzes (70 XP) per event
+                    </div>
+                  </div>
                 </div>
 
-                <p className="text-xs text-slate-300 font-sans leading-relaxed max-w-md mx-auto">
-                  for outstanding participation, mastering technical sessions, excelling in knowledge quizzes, and achieving <span className="text-cyan-400 font-bold">{status.current_xp} XP</span>.
-                </p>
-
-                <div className="pt-4 flex flex-wrap items-center justify-between gap-4 text-[10px] font-mono text-slate-400 border-t border-cyber-border/80">
-                  <div>
-                    <span className="text-cyan-400 font-bold block">IEEE IAS Chapter</span>
-                    <span>Uva Wellassa University</span>
+                <div className="p-4 rounded-xl bg-cyan-500/5 border border-cyan-500/20 space-y-2 text-xs font-mono text-slate-300">
+                  <div className="text-cyan-300 font-bold uppercase tracking-wider text-[11px]">
+                    How Certification Works
                   </div>
+                  <ul className="space-y-1.5 list-disc list-inside text-slate-300 font-sans">
+                    <li>Attend each unlocked session and click <span className="text-cyan-300 font-semibold">I Participated</span> to earn attendance XP.</li>
+                    <li>Complete the linked knowledge quiz for each session to earn up to +70 XP per event.</li>
+                    <li>Once your total reaches <span className="text-emerald-300 font-semibold">280+ XP</span>, your official PDF certificate unlocks automatically for download here.</li>
+                  </ul>
+                </div>
 
-                  <div className="text-center">
-                    <span className="text-slate-300 font-bold block">
-                      {status.certificate_id || 'ID: PENDING_UNLOCK'}
-                    </span>
-                    <span>Verification Hash Protected</span>
-                  </div>
-
-                  <div>
-                    <span className="text-purple-400 font-bold block">IEEE WIE Group</span>
-                    <span>Uva Wellassa University</span>
-                  </div>
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400 border-t border-cyber-border">
+                  <span>Recipient: <strong className="text-slate-200">{user.full_name}</strong></span>
+                  <span>
+                    Certificate ID:{' '}
+                    <strong className={status.is_eligible ? 'text-emerald-300' : 'text-slate-400'}>
+                      {status.is_eligible && status.certificate_id ? status.certificate_id : 'Issued upon reaching 280 XP'}
+                    </strong>
+                  </span>
                 </div>
               </div>
             </div>
