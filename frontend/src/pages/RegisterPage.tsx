@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Lock, Mail, User, School, Hash, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
+import { Lock, Mail, User, School, Hash, ArrowRight, AlertCircle, Loader2, CheckCircle2, MessageCircle, ExternalLink } from 'lucide-react';
 
 export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
@@ -16,6 +16,7 @@ export const RegisterPage: React.FC = () => {
 
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [registeredSuccess, setRegisteredSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +42,7 @@ export const RegisterPage: React.FC = () => {
         university,
         student_id: studentId || undefined,
       });
-      navigate('/dashboard', { replace: true });
+      setRegisteredSuccess(true);
     } catch (err: any) {
       let msg = 'Registration failed. Please check your data and retry.';
       if (err.response?.data?.detail) {
@@ -90,16 +91,54 @@ export const RegisterPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Form Card */}
+        {/* Form Card / Post-Registration WhatsApp Group Card */}
         <div className="cyber-card p-8 border-cyber-border/80">
-          {error && (
-            <div className="mb-6 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-mono flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
+          {registeredSuccess ? (
+            <div className="text-center space-y-5 py-2">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shadow-glow-emerald">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <h3 className="text-xl font-extrabold text-white">
+                  Registration Successful!
+                </h3>
+                <p className="text-xs text-slate-300 font-mono leading-relaxed">
+                  Welcome to Vision Fusion 2.0, <span className="text-cyan-300 font-bold">{fullName}</span>.
+                  Join our official WhatsApp group to get session links, schedules, and live announcements.
+                </p>
+              </div>
+
+              <a
+                href="https://chat.whatsapp.com/IlBZiTKDv2SEkj2ShdW06n"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-[0_0_24px_rgba(16,185,129,0.35)]"
+              >
+                <MessageCircle className="w-5 h-5" />
+                <span>Join Official WhatsApp Group</span>
+                <ExternalLink className="w-4 h-4" />
+              </a>
+
+              <button
+                type="button"
+                onClick={() => navigate('/dashboard', { replace: true })}
+                className="w-full cyber-btn-secondary py-3 text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2 text-cyan-300 hover:text-cyan-200 cursor-pointer"
+              >
+                <span>Continue to Dashboard</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <>
+              {error && (
+                <div className="mb-6 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-mono flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-mono uppercase text-slate-300 mb-1 tracking-wider">
                 Full Name *
@@ -221,6 +260,8 @@ export const RegisterPage: React.FC = () => {
               )}
             </button>
           </form>
+            </>
+          )}
         </div>
 
         {/* Footer Navigation */}

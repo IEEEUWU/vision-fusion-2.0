@@ -298,6 +298,16 @@ export const DashboardPage: React.FC = () => {
                   )}
                 </span>
               </div>
+
+              <a
+                href="https://chat.whatsapp.com/IlBZiTKDv2SEkj2ShdW06n"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold flex items-center gap-1.5 transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Join WhatsApp Group</span>
+              </a>
             </div>
           </div>
         </div>
