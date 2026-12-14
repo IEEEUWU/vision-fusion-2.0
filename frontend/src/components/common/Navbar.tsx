@@ -123,11 +123,12 @@ export const Navbar: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <div className="hidden 2xl:flex flex-col text-right">
-                    <span className="text-xs font-semibold text-slate-200 truncate max-w-[100px]">
-                      {user.full_name}
+                  <div className="flex flex-col text-left">
+                    <span className="text-xs font-semibold text-slate-200 truncate max-w-[85px] xl:max-w-[120px]">
+                      <span className="2xl:hidden">{user.full_name.trim().split(/\s+/)[0]}</span>
+                      <span className="hidden 2xl:inline">{user.full_name}</span>
                     </span>
-                    <span className="text-[10px] text-slate-400 font-mono">
+                    <span className="hidden xl:block text-[10px] text-slate-400 font-mono truncate max-w-[110px]">
                       {user.character_stage}
                     </span>
                   </div>
