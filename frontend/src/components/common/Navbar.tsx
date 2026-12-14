@@ -25,7 +25,7 @@ export const Navbar: React.FC = () => {
   const navLinks = [
     { label: 'Home', path: '/', icon: Compass, public: true },
     { label: 'Dashboard', path: '/dashboard', icon: Zap, public: false },
-    { label: 'Events & Schedule', path: '/events', icon: Calendar, public: true },
+    { label: 'Events', path: '/events', icon: Calendar, public: true },
     { label: 'Quizzes', path: '/quizzes', icon: HelpCircle, public: false },
     { label: 'Leaderboard', path: '/leaderboard', icon: Trophy, public: true },
     { label: 'Certificate', path: '/certificate', icon: Award, public: false },
@@ -43,24 +43,24 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="border-b border-cyber-border bg-cyber-dark/80 backdrop-blur-md sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
         {/* Brand Logo & Name */}
-        <Link to="/" className="flex items-center space-x-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center font-bold text-slate-950 font-mono shadow-glow-cyan group-hover:scale-105 transition-transform">
+        <Link to="/" className="flex items-center space-x-2.5 group shrink-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center font-bold text-slate-950 font-mono shadow-glow-cyan group-hover:scale-105 transition-transform">
             VF2
           </div>
           <div className="flex flex-col">
-            <span className="font-extrabold text-base md:text-lg tracking-wider cyber-gradient-text uppercase font-display leading-tight">
+            <span className="font-extrabold text-sm sm:text-base xl:text-lg tracking-wider cyber-gradient-text uppercase font-display leading-tight whitespace-nowrap">
               Vision Fusion 2.0
             </span>
-            <span className="text-[10px] text-slate-400 font-mono hidden sm:block">
-              IEEE IAS & WIE • Uva Wellassa University
+            <span className="text-[10px] text-slate-400 font-mono hidden xl:block whitespace-nowrap">
+              IEEE IAS &amp; WIE • Uva Wellassa University
             </span>
           </div>
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+        <nav className="hidden lg:flex items-center space-x-0.5 xl:space-x-1.5 min-w-0">
           {filteredLinks.map((link) => {
             const Icon = link.icon;
             const active = isActive(link.path);
@@ -68,13 +68,13 @@ export const Navbar: React.FC = () => {
               <Link
                 key={link.path}
                 to={link.path}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium flex items-center gap-1.5 transition-all duration-200 ${
+                className={`px-2 xl:px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium flex items-center gap-1.5 whitespace-nowrap transition-all duration-200 ${
                   active
                     ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shadow-glow-cyan'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 {link.label}
               </Link>
             );
@@ -83,32 +83,32 @@ export const Navbar: React.FC = () => {
           {isAdmin && (
             <Link
               to="/admin"
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium flex items-center gap-1.5 transition-all duration-200 ${
+              className={`px-2 xl:px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium flex items-center gap-1.5 whitespace-nowrap transition-all duration-200 ${
                 isActive('/admin')
                   ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 shadow-glow-purple'
                   : 'text-purple-400 hover:bg-purple-500/10 border border-purple-500/20'
               }`}
             >
-              <Shield className="w-3.5 h-3.5 text-purple-400" />
+              <Shield className="w-3.5 h-3.5 text-purple-400 shrink-0" />
               Admin
             </Link>
           )}
         </nav>
 
         {/* Right Action Area */}
-        <div className="hidden md:flex items-center space-x-3">
+        <div className="hidden lg:flex items-center space-x-2 xl:space-x-3 shrink-0">
           {isAuthenticated && user ? (
-            <div className="flex items-center space-x-3 pl-2 border-l border-cyber-border">
+            <div className="flex items-center space-x-2 xl:space-x-3 pl-2 border-l border-cyber-border">
               {/* XP and Stage Badge */}
               <div className="flex items-center gap-2">
-                <div className="px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-mono font-bold flex items-center gap-1">
-                  <Zap className="w-3 h-3 text-cyan-400" />
+                <div className="px-2 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-mono font-bold flex items-center gap-1 whitespace-nowrap">
+                  <Zap className="w-3 h-3 text-cyan-400 shrink-0" />
                   {user.total_xp} XP
                 </div>
                 <Link
                   to="/profile"
-                  className="hidden lg:flex items-center gap-2.5 hover:opacity-85 transition-opacity"
-                  title="Edit Profile"
+                  className="flex items-center gap-2 hover:opacity-85 transition-opacity shrink-0"
+                  title={`${user.full_name} • Edit Profile`}
                 >
                   <div className="w-8 h-8 rounded-full overflow-hidden border border-cyan-500/40 bg-slate-900 flex items-center justify-center shrink-0">
                     {user.profile_picture ? (
@@ -123,8 +123,8 @@ export const Navbar: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-col text-right">
-                    <span className="text-xs font-semibold text-slate-200 truncate max-w-[120px]">
+                  <div className="hidden 2xl:flex flex-col text-right">
+                    <span className="text-xs font-semibold text-slate-200 truncate max-w-[100px]">
                       {user.full_name}
                     </span>
                     <span className="text-[10px] text-slate-400 font-mono">
@@ -137,7 +137,8 @@ export const Navbar: React.FC = () => {
               {/* Logout Button */}
               <button
                 onClick={logout}
-                className="p-2 rounded-lg bg-cyber-card border border-cyber-border hover:border-red-500/50 hover:bg-red-500/10 text-slate-400 hover:text-red-400 transition-colors cursor-pointer"
+                aria-label="Log out"
+                className="p-2 rounded-lg bg-cyber-card border border-cyber-border hover:border-red-500/50 hover:bg-red-500/10 text-slate-300 hover:text-red-400 transition-colors cursor-pointer shrink-0"
                 title="Log out"
               >
                 <LogOut className="w-4 h-4" />
@@ -161,8 +162,8 @@ export const Navbar: React.FC = () => {
           )}
         </div>
 
-        {/* Mobile Hamburger Button */}
-        <div className="flex md:hidden items-center space-x-2">
+        {/* Mobile & Tablet Hamburger Button */}
+        <div className="flex lg:hidden items-center space-x-2 shrink-0">
           {isAuthenticated && user && (
             <div className="px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-mono font-bold flex items-center gap-1">
               <Zap className="w-3 h-3" /> {user.total_xp}
@@ -177,9 +178,9 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile & Tablet Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-cyber-border bg-cyber-darkest px-4 py-4 space-y-2">
+        <div className="lg:hidden border-b border-cyber-border bg-cyber-darkest px-4 py-4 space-y-2">
           {isAuthenticated && user && (
             <div className="p-3 mb-3 rounded-lg bg-cyber-card border border-cyber-border flex items-center justify-between">
               <div>
