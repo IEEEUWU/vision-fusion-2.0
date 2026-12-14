@@ -62,7 +62,8 @@ class ForgotPasswordResponse(BaseModel):
     message: str
     email: str
     reset_token: str
-    verification_code: str
+    verification_code: Optional[str] = None
+    email_sent: bool = False
 
 
 # Reset Password Request

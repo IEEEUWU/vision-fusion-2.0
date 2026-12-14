@@ -26,6 +26,7 @@ from app.core.security import (
 )
 from app.core.gamification_config import calculate_character_stage
 from app.core.config import settings
+from app.core.email import is_smtp_configured, send_password_reset_email
 from app.api.deps import get_current_user
 
 logger = logging.getLogger(__name__)
@@ -217,13 +218,38 @@ def forgot_password(req: ForgotPasswordRequest, db: Session = Depends(get_db)):
     code = f"{secrets.randbelow(900000) + 100000}"
     reset_token = create_password_reset_token(email=user.email, code=code)
 
-    logger.info(f"Password reset code generated for {user.email}: {code}")
+    if is_smtp_configured():
+        try:
+            send_password_reset_email(user.email, user.full_name, code)
+        except Exception as exc:
+            logger.error(f"Failed to send password reset email to {user.email}: {exc}")
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Unable to send verification email right now. Please try again in a few moments.",
+            )
+        return ForgotPasswordResponse(
+            message=f"A 6-digit verification code has been sent to {user.email}. Please check your inbox (and Spam folder).",
+            email=user.email,
+            reset_token=reset_token,
+            verification_code=None,
+            email_sent=True,
+        )
+
+    # Local/dev fallback when SMTP is not configured: never expose admin reset codes on screen
+    if user.role == "ADMIN":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Email delivery is not configured. Admin password reset is disabled for security.",
+        )
+
+    logger.info(f"Password reset code generated (dev fallback, no SMTP) for {user.email}")
 
     return ForgotPasswordResponse(
         message="A 6-digit password verification code has been issued.",
         email=user.email,
         reset_token=reset_token,
         verification_code=code,
+        email_sent=False,
     )
 
 

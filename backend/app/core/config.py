@@ -44,6 +44,14 @@ class Settings(BaseSettings):
     TOTAL_POSSIBLE_XP: int = 400
     CERTIFICATE_THRESHOLD_PERCENT: float = 70.0
 
+    # Email / SMTP (for Forgot Password OTP)
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = ""
+    SMTP_FROM_NAME: str = "Vision Fusion 2.0 | IEEE UWU"
+
     # CORS
     BACKEND_CORS_ORIGINS: List[str] = [
         "http://localhost:5173",

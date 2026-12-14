@@ -32,6 +32,7 @@ export const LoginPage: React.FC = () => {
   const [forgotStep, setForgotStep] = useState<1 | 2>(1);
   const [forgotEmail, setForgotEmail] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
+  const [devFallbackCode, setDevFallbackCode] = useState<string | null>(null);
   const [resetToken, setResetToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -72,6 +73,7 @@ export const LoginPage: React.FC = () => {
     setForgotEmail(email.trim() || '');
     setForgotStep(1);
     setVerificationCode('');
+    setDevFallbackCode(null);
     setResetToken('');
     setNewPassword('');
     setConfirmPassword('');
@@ -94,9 +96,15 @@ export const LoginPage: React.FC = () => {
     try {
       const res = await authService.forgotPassword({ email: forgotEmail.trim() });
       setResetToken(res.reset_token);
-      setVerificationCode(res.verification_code); // Pre-fill generated code for convenience
+      if (res.email_sent || !res.verification_code) {
+        setDevFallbackCode(null);
+        setVerificationCode('');
+      } else {
+        setDevFallbackCode(res.verification_code);
+        setVerificationCode(res.verification_code);
+      }
       setForgotStep(2);
-      setForgotSuccess('A 6-digit verification code has been issued.');
+      setForgotSuccess(res.message || 'A 6-digit verification code has been sent to your email.');
     } catch (err: any) {
       console.error('Forgot password error:', err);
       setForgotError(err.response?.data?.detail || 'Failed to request password reset code.');
@@ -363,11 +371,11 @@ export const LoginPage: React.FC = () => {
                     {forgotLoading ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        Generating Code...
+                        Sending Code...
                       </>
                     ) : (
                       <>
-                        Issue Verification Code <ArrowRight className="w-3.5 h-3.5" />
+                        Send Verification Code <ArrowRight className="w-3.5 h-3.5" />
                       </>
                     )}
                   </button>
@@ -378,15 +386,15 @@ export const LoginPage: React.FC = () => {
             {/* Step 2: Enter Code & New Password */}
             {forgotStep === 2 && (
               <form onSubmit={handleResetPassword} className="space-y-4">
-                {/* Instant Verification Code Chip */}
-                {verificationCode && (
+                {/* Instant Verification Code Chip (dev fallback only when SMTP is not configured) */}
+                {devFallbackCode && (
                   <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-between">
                     <div>
                       <span className="text-[10px] uppercase font-mono text-cyan-400 block tracking-wider">
                         Your Verification Code:
                       </span>
                       <span className="text-xl font-black font-mono tracking-widest text-cyan-300">
-                        {verificationCode}
+                        {devFallbackCode}
                       </span>
                     </div>
                     <button

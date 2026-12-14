@@ -48,7 +48,8 @@ export interface ForgotPasswordResponse {
   message: string;
   email: string;
   reset_token: string;
-  verification_code: string;
+  verification_code?: string | null;
+  email_sent?: boolean;
 }
 
 export interface ResetPasswordPayload {
