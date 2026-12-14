@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List
 from datetime import date, time, datetime
 from pydantic import BaseModel, ConfigDict
 
@@ -14,6 +14,8 @@ class SessionBase(BaseModel):
     meeting_url: Optional[str] = None
     joining_instructions: Optional[str] = None
     xp_reward: int = 60
+    order_index: int = 0
+    is_featured: bool = False
     is_active: bool = True
 
 
@@ -32,7 +34,13 @@ class SessionUpdate(BaseModel):
     meeting_url: Optional[str] = None
     joining_instructions: Optional[str] = None
     xp_reward: Optional[int] = None
+    order_index: Optional[int] = None
+    is_featured: Optional[bool] = None
     is_active: Optional[bool] = None
+
+
+class SessionReorderRequest(BaseModel):
+    session_ids: List[str]
 
 
 class SessionRead(SessionBase):

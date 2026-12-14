@@ -121,3 +121,60 @@ def test_admin_endpoints_permission_and_crud(client):
         db.commit()
         db.close()
 
+
+def test_admin_session_reorder_and_featured(client):
+    admin_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": settings.ADMIN_EMAIL, "password": settings.ADMIN_PASSWORD},
+    )
+    assert admin_login.status_code == 200
+    admin_headers = {"Authorization": f"Bearer {admin_login.json()['access_token']}"}
+
+    orig_res = client.get("/api/v1/admin/sessions", headers=admin_headers)
+    assert orig_res.status_code == 200
+    orig_sessions = orig_res.json()
+    assert len(orig_sessions) >= 2
+
+    orig_ids = [s["id"] for s in orig_sessions]
+    orig_featured_ids = [s["id"] for s in orig_sessions if s.get("is_featured")]
+
+    try:
+        # Swap first two sessions
+        swapped_ids = [orig_ids[1], orig_ids[0]] + orig_ids[2:]
+        reorder_res = client.put(
+            "/api/v1/admin/sessions/reorder",
+            json={"session_ids": swapped_ids},
+            headers=admin_headers,
+        )
+        assert reorder_res.status_code == 200
+        reordered = reorder_res.json()
+        assert [s["id"] for s in reordered[:2]] == [orig_ids[1], orig_ids[0]]
+
+        # Public sessions endpoint respects new order
+        public_res = client.get("/api/v1/sessions")
+        assert public_res.status_code == 200
+        public_ids = [s["id"] for s in public_res.json()]
+        assert public_ids[:2] == [orig_ids[1], orig_ids[0]]
+
+        # Feature second session -> only one session should be featured
+        feat_res = client.put(
+            f"/api/v1/admin/sessions/{orig_ids[1]}",
+            json={"is_featured": True},
+            headers=admin_headers,
+        )
+        assert feat_res.status_code == 200
+        assert feat_res.json()["is_featured"] is True
+
+        check_res = client.get("/api/v1/admin/sessions", headers=admin_headers)
+        featured_list = [s["id"] for s in check_res.json() if s.get("is_featured")]
+        assert featured_list == [orig_ids[1]]
+    finally:
+        # Restore original order and featured state
+        client.put("/api/v1/admin/sessions/reorder", json={"session_ids": orig_ids}, headers=admin_headers)
+        for s in orig_sessions:
+            client.put(
+                f"/api/v1/admin/sessions/{s['id']}",
+                json={"is_featured": s["id"] in orig_featured_ids},
+                headers=admin_headers,
+            )
+

@@ -345,9 +345,16 @@ export const DashboardPage: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[10px] font-mono font-bold text-cyan-400 uppercase">
-                      Event 0{idx + 1}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-mono font-bold text-cyan-400 uppercase">
+                        Event 0{idx + 1}
+                      </span>
+                      {sess.is_featured && (
+                        <span className="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/60 text-[9px] font-mono font-bold text-amber-300 uppercase">
+                          Next
+                        </span>
+                      )}
+                    </div>
                     {!isUnlocked ? (
                       <Lock className="w-3 h-3 text-slate-500" />
                     ) : isDone ? (

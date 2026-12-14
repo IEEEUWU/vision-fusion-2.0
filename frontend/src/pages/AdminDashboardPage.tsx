@@ -41,6 +41,10 @@ import {
   Unlock,
   MapPin,
   Video,
+  GripVertical,
+  Star,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 
 const STAGE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
@@ -83,6 +87,11 @@ export const AdminDashboardPage: React.FC = () => {
   const [editingSession, setEditingSession] = useState<EventSession | null>(null);
   const [sessions, setSessions] = useState<EventSession[]>([]);
   const [togglingSessionId, setTogglingSessionId] = useState<string | null>(null);
+  const [featuringSessionId, setFeaturingSessionId] = useState<string | null>(null);
+  const [draggedSessionId, setDraggedSessionId] = useState<string | null>(null);
+  const [dragOverSessionId, setDragOverSessionId] = useState<string | null>(null);
+  const [reorderingSessions, setReorderingSessions] = useState(false);
+  const [reorderAnnouncement, setReorderAnnouncement] = useState('');
   const [isAddQuizModalOpen, setIsAddQuizModalOpen] = useState(false);
   const [addForm, setAddForm] = useState<AdminUserCreate>({
     full_name: '',
@@ -604,52 +613,177 @@ export const AdminDashboardPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-cyber-border">
             <div>
               <h2 className="text-sm font-bold font-mono uppercase tracking-wider text-cyan-300 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-cyan-400" /> Event Sessions &amp; Lock Control ({sessions.length})
+                <Calendar className="w-4 h-4 text-cyan-400" /> Event Sessions, Order &amp; Highlight ({sessions.length})
               </h2>
               <p className="text-[11px] text-slate-400 font-sans mt-0.5">
-                Edit event title, date, time, venue, Google Meet URL, or unlock/lock attendance &amp; quizzes directly from here.
+                Drag cards (or use arrows) to reorder events, mark the <span className="text-cyan-300 font-semibold">Next / Main Event</span> to highlight it for students, or edit &amp; unlock details anytime.
               </p>
             </div>
-            <button
-              onClick={() => {
-                setEditingSession(null);
-                setIsAddSessionModalOpen(true);
-              }}
-              className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
-            >
-              <CalendarPlus className="w-3.5 h-3.5" /> New Event
-            </button>
+            <div className="flex items-center gap-2 self-start sm:self-auto">
+              {reorderingSessions && (
+                <span className="text-[11px] font-mono text-cyan-400 flex items-center gap-1">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving order...
+                </span>
+              )}
+              <button
+                onClick={() => {
+                  setEditingSession(null);
+                  setIsAddSessionModalOpen(true);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" /> New Event
+              </button>
+            </div>
+          </div>
+
+          <div aria-live="polite" className="sr-only">
+            {reorderAnnouncement}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {sessions.map((sess) => {
+            {sessions.map((sess, idx) => {
               const isLocked = Boolean(sess.is_locked);
+              const isFeatured = Boolean(sess.is_featured);
               const isTba = sess.session_date.startsWith('2099-');
+              const isDragging = draggedSessionId === sess.id;
+              const isDragOver = dragOverSessionId === sess.id && draggedSessionId !== sess.id;
+
+              const persistOrder = async (nextList: EventSession[], message: string) => {
+                const previous = sessions;
+                setSessions(nextList);
+                setReorderAnnouncement(message);
+                setReorderingSessions(true);
+                try {
+                  const savedOrder = await adminService.reorderSessions(nextList.map((item) => item.id));
+                  setSessions(savedOrder);
+                  showToast('success', message);
+                } catch (err: any) {
+                  setSessions(previous);
+                  showToast('error', err.response?.data?.detail || 'Failed to save event order.');
+                } finally {
+                  setReorderingSessions(false);
+                }
+              };
+
+              const moveByOffset = (delta: number) => {
+                const targetIdx = idx + delta;
+                if (targetIdx < 0 || targetIdx >= sessions.length) return;
+                const copy = [...sessions];
+                const [moved] = copy.splice(idx, 1);
+                copy.splice(targetIdx, 0, moved);
+                persistOrder(copy, `Moved '${sess.title}' to position #${targetIdx + 1}.`);
+              };
+
               return (
                 <div
                   key={sess.id}
-                  className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between gap-3"
+                  draggable
+                  onDragStart={(e) => {
+                    setDraggedSessionId(sess.id);
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', sess.id);
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (dragOverSessionId !== sess.id) {
+                      setDragOverSessionId(sess.id);
+                    }
+                  }}
+                  onDragLeave={() => {
+                    if (dragOverSessionId === sess.id) {
+                      setDragOverSessionId(null);
+                    }
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const sourceId = draggedSessionId || e.dataTransfer.getData('text/plain');
+                    setDraggedSessionId(null);
+                    setDragOverSessionId(null);
+                    if (!sourceId || sourceId === sess.id) return;
+                    const fromIdx = sessions.findIndex((item) => item.id === sourceId);
+                    const toIdx = sessions.findIndex((item) => item.id === sess.id);
+                    if (fromIdx === -1 || toIdx === -1) return;
+                    const copy = [...sessions];
+                    const [moved] = copy.splice(fromIdx, 1);
+                    copy.splice(toIdx, 0, moved);
+                    persistOrder(copy, `Moved '${moved.title}' to position #${toIdx + 1}.`);
+                  }}
+                  onDragEnd={() => {
+                    setDraggedSessionId(null);
+                    setDragOverSessionId(null);
+                  }}
+                  className={`p-4 rounded-xl border flex flex-col justify-between gap-3 transition-all ${
+                    isDragging
+                      ? 'opacity-50 scale-[0.98] border-cyan-400/60 bg-slate-900/80'
+                      : isDragOver
+                      ? 'border-dashed border-cyan-400 ring-2 ring-cyan-400/40 bg-cyan-950/30 scale-[1.01]'
+                      : isFeatured
+                      ? 'bg-gradient-to-br from-amber-500/15 via-slate-950/90 to-yellow-600/10 border-2 border-amber-400/80 shadow-[0_0_24px_rgba(245,158,11,0.22)]'
+                      : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
+                  }`}
                 >
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-slate-900 border border-slate-700 text-slate-300 flex items-center gap-1">
-                        {sess.session_type === 'ONLINE' ? (
-                          <Video className="w-3 h-3 text-cyan-400" />
-                        ) : (
-                          <MapPin className="w-3 h-3 text-emerald-400" />
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          title="Drag card to reorder"
+                          className="p-1 rounded bg-slate-900 border border-slate-700 text-slate-400 hover:text-cyan-300 cursor-grab active:cursor-grabbing select-none touch-none"
+                          aria-label={`Drag ${sess.title} to reorder`}
+                        >
+                          <GripVertical className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono font-bold text-slate-300">
+                          #{idx + 1}
+                        </span>
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-slate-900 border border-slate-700 text-slate-300 flex items-center gap-1">
+                          {sess.session_type === 'ONLINE' ? (
+                            <Video className="w-3 h-3 text-cyan-400" />
+                          ) : (
+                            <MapPin className="w-3 h-3 text-emerald-400" />
+                          )}
+                          {sess.session_type}
+                        </span>
+                        {isFeatured && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/20 border border-amber-400/60 text-amber-300 flex items-center gap-1">
+                            <Sparkles className="w-2.5 h-2.5" /> Next / Main
+                          </span>
                         )}
-                        {sess.session_type}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold flex items-center gap-1 border ${
-                          isLocked
-                            ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                            : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                        }`}
-                      >
-                        {isLocked ? <Lock className="w-2.5 h-2.5" /> : <Unlock className="w-2.5 h-2.5" />}
-                        {isLocked ? 'Locked' : 'Unlocked (Live)'}
-                      </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={idx === 0 || reorderingSessions}
+                          onClick={() => moveByOffset(-1)}
+                          title="Move earlier"
+                          aria-label={`Move ${sess.title} earlier`}
+                          className="p-1 rounded bg-slate-900 border border-slate-700 text-slate-400 hover:text-cyan-300 hover:border-cyan-500/40 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          <ArrowUp className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === sessions.length - 1 || reorderingSessions}
+                          onClick={() => moveByOffset(1)}
+                          title="Move later"
+                          aria-label={`Move ${sess.title} later`}
+                          className="p-1 rounded bg-slate-900 border border-slate-700 text-slate-400 hover:text-cyan-300 hover:border-cyan-500/40 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          <ArrowDown className="w-3 h-3" />
+                        </button>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold flex items-center gap-1 border ${
+                            isLocked
+                              ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                              : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                          }`}
+                        >
+                          {isLocked ? <Lock className="w-2.5 h-2.5" /> : <Unlock className="w-2.5 h-2.5" />}
+                          {isLocked ? 'Locked' : 'Unlocked (Live)'}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="text-sm font-bold text-slate-100 line-clamp-1">{sess.title}</div>
@@ -666,17 +800,64 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
                     <button
                       type="button"
                       onClick={() => {
                         setEditingSession(sess);
                         setIsAddSessionModalOpen(true);
                       }}
-                      className="flex-1 py-1.5 px-3 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 min-w-[110px] py-1.5 px-3 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" /> Edit Details
                     </button>
+
+                    <button
+                      type="button"
+                      disabled={featuringSessionId === sess.id}
+                      onClick={async () => {
+                        setFeaturingSessionId(sess.id);
+                        try {
+                          const updated = await adminService.updateSession(sess.id, {
+                            is_featured: !isFeatured,
+                          });
+                          setSessions((prev) =>
+                            prev.map((item) =>
+                              item.id === updated.id
+                                ? updated
+                                : updated.is_featured
+                                ? { ...item, is_featured: false }
+                                : item
+                            )
+                          );
+                          showToast(
+                            'success',
+                            updated.is_featured
+                              ? `'${sess.title}' is now highlighted as the Next / Main Event!`
+                              : `Removed Next / Main Event highlight from '${sess.title}'.`
+                          );
+                        } catch (err: any) {
+                          showToast('error', err.response?.data?.detail || 'Failed to update highlight status.');
+                        } finally {
+                          setFeaturingSessionId(null);
+                        }
+                      }}
+                      className={`py-1.5 px-3 rounded-lg border text-xs font-mono font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                        isFeatured
+                          ? 'bg-amber-500/25 hover:bg-amber-500/35 border-amber-400 text-amber-200'
+                          : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300 hover:text-amber-300'
+                      }`}
+                    >
+                      {featuringSessionId === sess.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <>
+                          <Star className={`w-3.5 h-3.5 ${isFeatured ? 'fill-amber-300 text-amber-300' : ''}`} />
+                          {isFeatured ? 'Main Event' : 'Set Main'}
+                        </>
+                      )}
+                    </button>
+
                     <button
                       type="button"
                       disabled={togglingSessionId === sess.id}
@@ -1683,10 +1864,21 @@ export const AdminDashboardPage: React.FC = () => {
           }}
           onCreated={(saved) => {
             if (editingSession) {
-              setSessions((prev) => prev.map((s) => (s.id === saved.id ? saved : s)));
+              setSessions((prev) =>
+                prev.map((s) =>
+                  s.id === saved.id
+                    ? saved
+                    : saved.is_featured
+                    ? { ...s, is_featured: false }
+                    : s
+                )
+              );
               showToast('success', `Event '${saved.title}' updated!`);
             } else {
-              setSessions((prev) => [...prev, saved]);
+              setSessions((prev) => [
+                ...(saved.is_featured ? prev.map((s) => ({ ...s, is_featured: false })) : prev),
+                saved,
+              ]);
               showToast('success', `Session '${saved.title}' created!`);
             }
             adminService.getStats().then(setStats).catch(() => {});

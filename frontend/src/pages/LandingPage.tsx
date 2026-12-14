@@ -292,10 +292,28 @@ export const LandingPage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {sessions.slice(0, 3).map((session) => (
-              <div key={session.id} className="cyber-card p-6 flex flex-col justify-between">
+          {(() => {
+            const featured = sessions.find((s) => s.is_featured);
+            const homeSessions = featured
+              ? [featured, ...sessions.filter((s) => s.id !== featured.id).slice(0, 3)]
+              : sessions.slice(0, 3);
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {homeSessions.map((session) => (
+                  <div
+                    key={session.id}
+                    className={`cyber-card flex flex-col justify-between transition-all ${
+                      session.is_featured
+                        ? 'md:col-span-3 p-7 md:p-8 border-2 border-amber-400/90 bg-gradient-to-br from-amber-500/15 via-slate-950/95 to-yellow-600/10 shadow-[0_0_36px_rgba(245,158,11,0.26)] ring-1 ring-amber-400/50'
+                        : 'p-6'
+                    }`}
+                  >
                 <div>
+                  {session.is_featured && (
+                    <div className="mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400/25 to-yellow-500/20 border border-amber-400/80 text-amber-300 text-xs font-mono font-extrabold uppercase tracking-wider shadow-[0_0_14px_rgba(245,158,11,0.3)]">
+                      ★ Next / Main Event
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
@@ -306,24 +324,26 @@ export const LandingPage: React.FC = () => {
                     >
                       {session.session_type}
                     </span>
-                    <span className="text-xs font-mono font-bold text-amber-400">
+                    <span className={`font-mono font-bold text-amber-400 ${session.is_featured ? 'text-sm text-amber-300' : 'text-xs'}`}>
                       +{session.xp_reward} XP
                     </span>
                   </div>
-                  <h3 className="text-sm font-bold text-slate-100 mb-2 line-clamp-2">
+                  <h3 className={`font-bold mb-2 line-clamp-2 ${session.is_featured ? 'text-xl md:text-2xl font-extrabold text-amber-100' : 'text-sm text-slate-100'}`}>
                     {session.title}
                   </h3>
-                  <p className="text-xs text-slate-400 font-sans line-clamp-3 mb-4">
+                  <p className={`font-sans mb-4 ${session.is_featured ? 'text-sm md:text-base text-slate-200 line-clamp-3' : 'text-xs text-slate-400 line-clamp-3'}`}>
                     {session.description}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-cyber-border text-[11px] font-mono text-slate-400 flex items-center justify-between">
+                <div className={`pt-3 border-t font-mono flex items-center justify-between ${session.is_featured ? 'border-amber-500/30 text-xs md:text-sm text-amber-200/90' : 'border-cyber-border text-[11px] text-slate-400'}`}>
                   <span>{session.session_date.startsWith('2099-') ? 'Date: To Be Announced' : session.session_date}</span>
                   <span>{session.session_date.startsWith('2099-') ? 'Time: TBA' : session.start_time.slice(0, 5)}</span>
                 </div>
               </div>
             ))}
           </div>
+            );
+          })()}
         </section>
 
         {/* 5. Organizing Bodies Showcase */}

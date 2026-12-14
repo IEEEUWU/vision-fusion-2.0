@@ -31,6 +31,7 @@ const INITIAL_FORM: AdminSessionCreate = {
   meeting_url: '',
   joining_instructions: '',
   xp_reward: 30,
+  is_featured: false,
   is_active: true,
 };
 
@@ -59,6 +60,7 @@ export const AddSessionModal: React.FC<AddSessionModalProps> = ({
         meeting_url: editingSession.meeting_url || '',
         joining_instructions: editingSession.joining_instructions || '',
         xp_reward: editingSession.xp_reward,
+        is_featured: Boolean(editingSession.is_featured),
         is_active: editingSession.is_active,
       });
     } else {
@@ -340,16 +342,27 @@ export const AddSessionModal: React.FC<AddSessionModalProps> = ({
             </div>
           )}
 
-          {/* Active Toggle */}
-          <label className="flex items-center gap-2.5 text-xs font-mono text-slate-300 cursor-pointer pt-1">
-            <input
-              type="checkbox"
-              checked={form.is_active}
-              onChange={(e) => setForm((p) => ({ ...p, is_active: e.target.checked }))}
-              className="rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-500"
-            />
-            <span>Publish immediately (visible on Events & Schedule)</span>
-          </label>
+          {/* Active & Featured Toggles */}
+          <div className="space-y-2 pt-1">
+            <label className="flex items-center gap-2.5 text-xs font-mono text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.is_active}
+                onChange={(e) => setForm((p) => ({ ...p, is_active: e.target.checked }))}
+                className="rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-500"
+              />
+              <span>Publish immediately (visible on Events & Schedule)</span>
+            </label>
+            <label className="flex items-center gap-2.5 text-xs font-mono text-cyan-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(form.is_featured)}
+                onChange={(e) => setForm((p) => ({ ...p, is_featured: e.target.checked }))}
+                className="rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-500"
+              />
+              <span>Highlight as Next / Main Event (featured badge on student pages)</span>
+            </label>
+          </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
             <button

@@ -18,6 +18,8 @@ class EventSession(Base):
     meeting_url = Column(String(500), nullable=True)
     joining_instructions = Column(Text, nullable=True)
     xp_reward = Column(Integer, nullable=False, default=30)
+    order_index = Column(Integer, nullable=False, default=0)
+    is_featured = Column(Boolean, nullable=False, default=False)
     is_active = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 

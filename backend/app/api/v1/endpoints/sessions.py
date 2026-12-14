@@ -43,7 +43,7 @@ def get_sessions(
     sessions = (
         db.query(EventSession)
         .filter(EventSession.is_active == True)
-        .order_by(EventSession.session_date.asc(), EventSession.start_time.asc())
+        .order_by(EventSession.order_index.asc(), EventSession.session_date.asc(), EventSession.start_time.asc())
         .all()
     )
 
@@ -71,6 +71,8 @@ def get_sessions(
             "meeting_url": s.meeting_url,
             "joining_instructions": s.joining_instructions,
             "xp_reward": s.xp_reward,
+            "order_index": s.order_index,
+            "is_featured": s.is_featured,
             "is_active": s.is_active,
             "created_at": s.created_at,
             "has_participated": s.id in user_attendance,
@@ -120,6 +122,8 @@ def get_session(
         "meeting_url": session_obj.meeting_url,
         "joining_instructions": session_obj.joining_instructions,
         "xp_reward": session_obj.xp_reward,
+        "order_index": session_obj.order_index,
+        "is_featured": session_obj.is_featured,
         "is_active": session_obj.is_active,
         "created_at": session_obj.created_at,
         "has_participated": has_participated,

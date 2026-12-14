@@ -102,6 +102,11 @@ export const EventsPage: React.FC = () => {
     return s.session_type === filter;
   });
 
+  const displaySessions = [
+    ...filteredSessions.filter((s) => s.is_featured),
+    ...filteredSessions.filter((s) => !s.is_featured),
+  ];
+
   return (
     <div className="min-h-screen bg-cyber-darkest text-slate-100 flex flex-col font-sans">
       <Navbar />
@@ -205,12 +210,21 @@ export const EventsPage: React.FC = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredSessions.map((session) => (
+            {displaySessions.map((session) => (
               <div
                 key={session.id}
-                className="cyber-card p-6 flex flex-col justify-between hover:border-cyan-500/40 transition-all duration-300"
+                className={`cyber-card flex flex-col justify-between transition-all duration-300 relative ${
+                  session.is_featured
+                    ? 'md:col-span-2 lg:col-span-3 p-7 md:p-8 border-2 border-amber-400/90 bg-gradient-to-br from-amber-500/15 via-slate-950/95 to-yellow-600/10 shadow-[0_0_36px_rgba(245,158,11,0.26)] ring-1 ring-amber-400/50'
+                    : 'p-6 hover:border-cyan-500/40'
+                }`}
               >
                 <div>
+                  {session.is_featured && (
+                    <div className="mb-3.5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-400/25 to-yellow-500/20 border border-amber-400/80 text-amber-300 text-xs font-mono font-extrabold uppercase tracking-wider shadow-[0_0_16px_rgba(245,158,11,0.3)]">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Next Upcoming • Main Event
+                    </div>
+                  )}
                   {/* Top Badges */}
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span
@@ -223,25 +237,25 @@ export const EventsPage: React.FC = () => {
                       {session.session_type === 'PHYSICAL' ? 'Physical' : 'Online'}
                     </span>
 
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono font-bold flex items-center gap-1">
-                      <Zap className="w-3 h-3" />
+                    <span className={`px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono font-bold flex items-center gap-1 ${session.is_featured ? 'text-sm px-3 py-1 border-amber-400/60 bg-amber-500/20 text-amber-300' : 'text-xs'}`}>
+                      <Zap className={session.is_featured ? 'w-3.5 h-3.5' : 'w-3 h-3'} />
                       +{session.xp_reward} XP
                     </span>
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-base font-bold text-slate-100 mb-2 leading-snug">
+                  <h3 className={`font-bold mb-2 leading-snug ${session.is_featured ? 'text-xl md:text-2xl font-extrabold text-amber-100 mb-3' : 'text-base text-slate-100'}`}>
                     {session.title}
                   </h3>
 
                   {/* Description */}
-                  <p className="text-xs text-slate-400 leading-relaxed line-clamp-3 mb-4 font-sans">
+                  <p className={`leading-relaxed mb-4 font-sans ${session.is_featured ? 'text-sm md:text-base text-slate-200 line-clamp-4' : 'text-xs text-slate-400 line-clamp-3'}`}>
                     {session.description || 'No description provided.'}
                   </p>
                 </div>
 
                 {/* Logistics Info */}
-                <div className="space-y-2 pt-4 border-t border-cyber-border text-xs font-mono text-slate-300">
+                <div className={`space-y-2 pt-4 border-t font-mono ${session.is_featured ? 'border-amber-500/30 text-xs md:text-sm text-amber-100/90' : 'border-cyber-border text-xs text-slate-300'}`}>
                   <div className="flex items-center gap-2">
                     <Calendar className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                     <span>{session.session_date.startsWith('2099-') ? 'To Be Announced' : session.session_date}</span>
@@ -345,18 +359,26 @@ export const EventsPage: React.FC = () => {
           }}
           onCreated={(saved) => {
             if (editingSession) {
-              setSessions((prev) =>
-                saved.is_active
-                  ? prev.map((s) => (s.id === saved.id ? saved : s))
-                  : prev.filter((s) => s.id !== saved.id)
-              );
+              setSessions((prev) => {
+                const updated = prev.map((s) =>
+                  s.id === saved.id
+                    ? saved
+                    : saved.is_featured
+                    ? { ...s, is_featured: false }
+                    : s
+                );
+                return saved.is_active ? updated : updated.filter((s) => s.id !== saved.id);
+              });
               setNotification({
                 type: 'success',
                 message: `Session "${saved.title}" has been updated.`,
               });
             } else {
               if (saved.is_active) {
-                setSessions((prev) => [...prev, saved]);
+                setSessions((prev) => [
+                  ...(saved.is_featured ? prev.map((s) => ({ ...s, is_featured: false })) : prev),
+                  saved,
+                ]);
               }
               setNotification({
                 type: 'success',

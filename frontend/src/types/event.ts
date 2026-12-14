@@ -10,6 +10,8 @@ export interface EventSession {
   meeting_url: string | null;
   joining_instructions: string | null;
   xp_reward: number;
+  order_index?: number;
+  is_featured?: boolean;
   is_active: boolean;
   created_at?: string;
   has_participated?: boolean;

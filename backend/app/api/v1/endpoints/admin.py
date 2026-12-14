@@ -25,7 +25,7 @@ from app.schemas.admin import (
     AdminUserCreate,
     AdminUserUpdate,
 )
-from app.schemas.session import SessionCreate, SessionUpdate, SessionRead
+from app.schemas.session import SessionCreate, SessionUpdate, SessionRead, SessionReorderRequest
 from app.schemas.quiz import (
     QuizCreate,
     QuizUpdate,
@@ -405,6 +405,8 @@ def _serialize_session_admin(s: EventSession) -> dict:
         "meeting_url": s.meeting_url,
         "joining_instructions": s.joining_instructions,
         "xp_reward": s.xp_reward,
+        "order_index": s.order_index,
+        "is_featured": s.is_featured,
         "is_active": s.is_active,
         "created_at": s.created_at,
         "has_participated": False,
@@ -421,7 +423,7 @@ def list_all_sessions_admin(
     """List all event sessions (including inactive) for administrators."""
     sessions = (
         db.query(EventSession)
-        .order_by(EventSession.session_date.asc(), EventSession.start_time.asc())
+        .order_by(EventSession.order_index.asc(), EventSession.session_date.asc(), EventSession.start_time.asc())
         .all()
     )
     return [_serialize_session_admin(s) for s in sessions]
@@ -447,6 +449,13 @@ def create_session(
             detail="End time must be after start time.",
         )
 
+    max_order = db.query(func.max(EventSession.order_index)).scalar()
+    next_order = (max_order + 1) if max_order is not None else 0
+    assigned_order = session_in.order_index if session_in.order_index > 0 else next_order
+
+    if session_in.is_featured:
+        db.query(EventSession).update({EventSession.is_featured: False})
+
     new_session = EventSession(
         title=session_in.title.strip(),
         description=session_in.description.strip() if session_in.description else None,
@@ -458,12 +467,41 @@ def create_session(
         meeting_url=session_in.meeting_url.strip() if session_in.meeting_url else None,
         joining_instructions=session_in.joining_instructions.strip() if session_in.joining_instructions else None,
         xp_reward=max(0, session_in.xp_reward),
+        order_index=assigned_order,
+        is_featured=session_in.is_featured,
         is_active=session_in.is_active,
     )
     db.add(new_session)
     db.commit()
     db.refresh(new_session)
     return _serialize_session_admin(new_session)
+
+
+@router.put("/sessions/reorder", response_model=List[SessionRead])
+def reorder_sessions(
+    reorder_in: SessionReorderRequest,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """Persist custom display order for event sessions."""
+    all_sessions = {s.id: s for s in db.query(EventSession).all()}
+    for idx, sid in enumerate(reorder_in.session_ids):
+        if sid in all_sessions:
+            all_sessions[sid].order_index = idx
+    # Place any sessions omitted from payload after the explicitly ordered ones
+    offset = len(reorder_in.session_ids)
+    for sid, sess in all_sessions.items():
+        if sid not in reorder_in.session_ids:
+            sess.order_index = offset
+            offset += 1
+
+    db.commit()
+    ordered = (
+        db.query(EventSession)
+        .order_by(EventSession.order_index.asc(), EventSession.session_date.asc(), EventSession.start_time.asc())
+        .all()
+    )
+    return [_serialize_session_admin(s) for s in ordered]
 
 
 @router.put("/sessions/{session_id}", response_model=SessionRead)
@@ -510,6 +548,12 @@ def update_session(
         target.joining_instructions = session_in.joining_instructions.strip() or None
     if session_in.xp_reward is not None:
         target.xp_reward = max(0, session_in.xp_reward)
+    if session_in.order_index is not None:
+        target.order_index = max(0, session_in.order_index)
+    if session_in.is_featured is not None:
+        if session_in.is_featured:
+            db.query(EventSession).filter(EventSession.id != target.id).update({EventSession.is_featured: False})
+        target.is_featured = session_in.is_featured
     if session_in.is_active is not None:
         target.is_active = session_in.is_active
 

@@ -23,6 +23,17 @@ def init_db():
                 conn.execute(text("ALTER TABLE users ADD COLUMN profile_picture TEXT"))
             logger.info("Added profile_picture column to users table.")
 
+    if "sessions" in inspector.get_table_names():
+        session_cols = {col["name"] for col in inspector.get_columns("sessions")}
+        if "order_index" not in session_cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE sessions ADD COLUMN order_index INTEGER NOT NULL DEFAULT 0"))
+            logger.info("Added order_index column to sessions table.")
+        if "is_featured" not in session_cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE sessions ADD COLUMN is_featured BOOLEAN NOT NULL DEFAULT FALSE"))
+            logger.info("Added is_featured column to sessions table.")
+
     db = SessionLocal()
     try:
         # 1. Seed Default Administrator if not exists

@@ -65,6 +65,8 @@ export interface AdminSessionCreate {
   meeting_url?: string;
   joining_instructions?: string;
   xp_reward: number;
+  order_index?: number;
+  is_featured?: boolean;
   is_active: boolean;
 }
 
@@ -142,6 +144,13 @@ export const adminService = {
 
   async deleteSession(sessionId: string): Promise<{ success: boolean; message: string }> {
     const res = await apiClient.delete<{ success: boolean; message: string }>(`/admin/sessions/${sessionId}`);
+    return res.data;
+  },
+
+  async reorderSessions(sessionIds: string[]): Promise<EventSession[]> {
+    const res = await apiClient.put<EventSession[]>('/admin/sessions/reorder', {
+      session_ids: sessionIds,
+    });
     return res.data;
   },
 
