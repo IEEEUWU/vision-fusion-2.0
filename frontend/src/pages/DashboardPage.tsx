@@ -25,7 +25,9 @@ import {
   ArrowRight,
   RotateCcw,
   Loader2,
-  Check
+  Check,
+  MessageCircle,
+  ExternalLink
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
@@ -298,16 +300,6 @@ export const DashboardPage: React.FC = () => {
                   )}
                 </span>
               </div>
-
-              <a
-                href="https://chat.whatsapp.com/IlBZiTKDv2SEkj2ShdW06n"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold flex items-center gap-1.5 transition-colors"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Join WhatsApp Group</span>
-              </a>
             </div>
           </div>
         </div>
@@ -318,6 +310,34 @@ export const DashboardPage: React.FC = () => {
             currentStage={currentStage}
             totalXp={user.total_xp}
           />
+        </div>
+
+        {/* Official Vision Fusion WhatsApp Group Callout (Centered & Prominent) */}
+        <div className="cyber-card p-5 md:p-6 border-2 border-emerald-500/50 bg-gradient-to-r from-emerald-500/15 via-slate-950/95 to-cyan-500/10 shadow-[0_0_28px_rgba(16,185,129,0.18)] flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+          <div className="flex flex-col md:flex-row items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-400 shrink-0 shadow-[0_0_16px_rgba(16,185,129,0.25)]">
+              <MessageCircle className="w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-base md:text-lg font-extrabold text-emerald-200 tracking-tight">
+                Join Official Vision Fusion 2.0 WhatsApp Group
+              </h2>
+              <p className="text-xs md:text-sm text-slate-300 font-sans mt-0.5">
+                Get live session links, event schedules, and important announcements directly.
+              </p>
+            </div>
+          </div>
+
+          <a
+            href="https://chat.whatsapp.com/IlBZiTKDv2SEkj2ShdW06n"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full md:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-[0_0_24px_rgba(16,185,129,0.35)] shrink-0"
+          >
+            <MessageCircle className="w-5 h-5" />
+            <span>Join WhatsApp Group</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
 
         {/* EVENT SELECTOR TABS (5 Sessions) */}
