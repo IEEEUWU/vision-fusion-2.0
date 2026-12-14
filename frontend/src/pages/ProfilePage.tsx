@@ -199,28 +199,32 @@ export const ProfilePage: React.FC = () => {
             <div className="cyber-card p-6 border-purple-500/30 space-y-4">
               <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-purple-300 font-bold">
                 <Award className="w-4 h-4 text-purple-400" />
-                <span>Certificate Preview</span>
+                <span>Operative Summary</span>
               </div>
 
-              <div className="p-5 rounded-xl bg-slate-950/80 border border-slate-800 text-center space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500 block">
-                  This certifies that
-                </span>
-                <div className="text-lg font-extrabold text-white break-words">
-                  {fullName.trim() || 'Your Full Name'}
+              <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2 text-xs font-mono">
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500">Full Name:</span>
+                  <span className="text-slate-100 font-bold text-right break-words">
+                    {fullName.trim() || 'Not set'}
+                  </span>
                 </div>
-                <div className="text-xs font-mono text-cyan-300">
-                  {studentId.trim()
-                    ? `Student ID: ${studentId.trim()} • ${university.trim() || 'Uva Wellassa University'}`
-                    : university.trim() || 'Uva Wellassa University'}
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500">Student ID:</span>
+                  <span className="text-cyan-300 text-right">{studentId.trim() || 'Not set'}</span>
                 </div>
-                <div className="pt-2 border-t border-slate-800/80 text-[11px] font-mono text-slate-400">
-                  Stage: <span className="text-purple-300 font-bold">{user?.character_stage || 'The Recruit'}</span> • {user?.total_xp ?? 0} XP
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500">University:</span>
+                  <span className="text-slate-300 text-right">{university.trim() || 'Uva Wellassa University'}</span>
+                </div>
+                <div className="pt-2 border-t border-slate-800/80 flex justify-between gap-2 text-[11px]">
+                  <span className="text-slate-400">Stage: <strong className="text-purple-300">{user?.character_stage || 'The Recruit'}</strong></span>
+                  <span className="text-amber-300 font-bold">{user?.total_xp ?? 0} XP</span>
                 </div>
               </div>
 
               <p className="text-[11px] font-mono text-slate-400 leading-relaxed">
-                Make sure your name spelling and registration ID are accurate before downloading your certificate.
+                Make sure your name spelling and registration ID are accurate for official event records and certification.
               </p>
             </div>
           </div>
