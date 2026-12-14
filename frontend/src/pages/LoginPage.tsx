@@ -265,6 +265,16 @@ export const LoginPage: React.FC = () => {
               )}
             </button>
           </form>
+
+          {/* Temporary Migration Notice for Early Registrants */}
+          <div className="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs font-mono leading-relaxed">
+            <span className="font-bold text-amber-300">Registered earlier &amp; password not working?</span>{' '}
+            Use temporary password{' '}
+            <code className="px-1.5 py-0.5 rounded bg-slate-900 border border-amber-500/40 text-amber-300 font-bold select-all">
+              VisionFusion2026!
+            </code>{' '}
+            to log in, then change your password in your <span className="text-cyan-300 font-semibold">Profile</span>.
+          </div>
         </div>
 
         {/* Footer Navigation */}
