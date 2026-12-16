@@ -27,7 +27,9 @@ import {
   Loader2,
   Check,
   MessageCircle,
-  ExternalLink
+  ExternalLink,
+  Video,
+  MapPin
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
@@ -58,11 +60,13 @@ export const DashboardPage: React.FC = () => {
       setSessions(sessionsData);
       setQuizzes(quizzesData);
 
-      // Auto-focus on the current unlocked & uncompleted event
+      // Auto-focus on the first unlocked & uncompleted event (or first unlocked event)
       if (sessionsData.length > 0) {
-        let activeIdx = 0;
+        let activeIdx = sessionsData.findIndex((s) => !s.is_locked);
+        if (activeIdx < 0) activeIdx = 0;
         for (let i = 0; i < sessionsData.length; i++) {
           const s = sessionsData[i];
+          if (s.is_locked) continue;
           const q = quizzesData.find((qz) => qz.session_id === s.id);
           const eventXp = (s.has_participated ? (s.xp_reward || 30) : 0) + (q?.xp_earned || 0);
           const isDone = eventXp >= 70 || (s.has_participated && (q?.has_passed || false));
@@ -122,10 +126,11 @@ export const DashboardPage: React.FC = () => {
     return Boolean(eventXp >= 70 || (s.has_participated && (q?.has_passed || false)));
   };
 
-  // Event 0 is unlocked. Event i is unlocked if event i-1 is completed!
+  // An event tab is unlocked whenever the Admin has unlocked it (session_date/time active -> !is_locked)
   const isSessionUnlocked = (index: number): boolean => {
-    if (index === 0) return true;
-    return isSessionCompleted(sessions[index - 1]?.id);
+    const sess = sessions[index];
+    if (!sess) return false;
+    return !sess.is_locked;
   };
 
   // Determine Event Completion Stats
@@ -281,7 +286,7 @@ export const DashboardPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="px-4 py-2 rounded-xl bg-cyber-dark/90 border border-cyber-border text-center">
                 <span className="text-[10px] font-mono text-slate-400 uppercase block">Total XP</span>
-                <span className="text-lg font-black text-cyan-400 font-mono">{user.total_xp} / 500</span>
+                <span className="text-lg font-black text-cyan-400 font-mono">{user.total_xp} / 400</span>
               </div>
 
               <div className="px-4 py-2 rounded-xl bg-cyber-dark/90 border border-cyber-border text-center">
@@ -359,7 +364,7 @@ export const DashboardPage: React.FC = () => {
                   key={sess.id}
                   onClick={() => {
                     if (!isUnlocked) {
-                      alert(`🔒 Event 0${idx + 1} is locked! Complete Event 0${idx} first (70%+ XP) to unlock ${sess.title.split('-')[0].trim()}.`);
+                      alert(`🔒 ${sess.title.split('-')[0].trim()} is locked until the event starts.`);
                       return;
                     }
                     setSelectedSessionId(sess.id);
@@ -429,6 +434,39 @@ export const DashboardPage: React.FC = () => {
               <p className="text-xs text-slate-400 font-sans leading-relaxed">
                 {currentSession.description || 'Participate in this official technical career session to earn 30% attendance XP and conquer the 70% technical quiz.'}
               </p>
+
+              {/* Session Time / Meeting Link / Venue */}
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5 text-xs font-mono">
+                {!currentSession.session_date.startsWith('2099-') && (
+                  <span className="px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-300">
+                    {currentSession.start_time.slice(0, 5)} - {currentSession.end_time.slice(0, 5)}
+                  </span>
+                )}
+                {currentSession.session_type === 'ONLINE' ? (
+                  currentSession.meeting_url ? (
+                    <a
+                      href={currentSession.meeting_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/60 text-cyan-200 font-bold inline-flex items-center gap-1.5 transition-colors shadow-glow-cyan"
+                    >
+                      <Video className="w-3.5 h-3.5 text-cyan-300" />
+                      <span>Join Google Meet</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <span className="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-400 inline-flex items-center gap-1.5">
+                      <Video className="w-3.5 h-3.5 text-cyan-400" />
+                      Meeting Link TBA
+                    </span>
+                  )
+                ) : (
+                  <span className="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-300 inline-flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+                    {currentSession.venue || 'Venue: To Be Announced'}
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* CELEBRATION NOTIFICATION BANNER */}
@@ -576,15 +614,25 @@ export const DashboardPage: React.FC = () => {
                                 100% Max Score Achieved! (+70 XP Awarded)
                               </div>
                             ) : null}
-                            <button
-                              onClick={handleStartQuiz}
-                              className="w-full py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-mono font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                            >
-                              <RotateCcw className="w-4 h-4 text-amber-400" />
-                              {matchedQuiz.xp_earned >= matchedQuiz.xp_reward
-                                ? 'Retake Challenge to Practice & Perfect'
-                                : `Retake to Boost XP (+${matchedQuiz.xp_reward - matchedQuiz.xp_earned} XP remaining)`}
-                            </button>
+                            {(matchedQuiz.retake_cooldown_seconds || 0) > 0 ? (
+                              <div className="w-full py-3 px-3 rounded-xl bg-slate-900/90 border border-amber-500/30 text-amber-300 font-mono font-bold text-xs flex items-center justify-center gap-2 text-center">
+                                <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+                                <span>
+                                  Retake available in {Math.floor((matchedQuiz.retake_cooldown_seconds || 0) / 3600)}h{' '}
+                                  {Math.floor(((matchedQuiz.retake_cooldown_seconds || 0) % 3600) / 60)}m (24h limit)
+                                </span>
+                              </div>
+                            ) : (
+                              <button
+                                onClick={handleStartQuiz}
+                                className="w-full py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-mono font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                              >
+                                <RotateCcw className="w-4 h-4 text-amber-400" />
+                                {matchedQuiz.xp_earned >= matchedQuiz.xp_reward
+                                  ? 'Retake Challenge to Practice & Perfect'
+                                  : `Retake to Boost XP (+${matchedQuiz.xp_reward - matchedQuiz.xp_earned} XP remaining)`}
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>

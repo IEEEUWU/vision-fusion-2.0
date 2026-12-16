@@ -19,7 +19,6 @@ import {
   RotateCcw,
   Shield,
   Plus,
-  XCircle,
   Edit2,
   Lock
 } from 'lucide-react';
@@ -274,61 +273,13 @@ export const QuizzesPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Wrong Questions Review (Correct Answers) */}
-                {quizResult.question_results && quizResult.question_results.length > 0 && (() => {
-                  const wrongQuestions = quizResult.question_results.filter((q) => !q.is_correct);
-                  if (wrongQuestions.length === 0) {
-                    return (
-                      <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-center gap-2 max-w-lg mx-auto">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <span>Perfect Score! All {quizResult.total_questions} answers were correct.</span>
-                      </div>
-                    );
-                  }
-                  return (
-                    <div className="text-left max-w-3xl mx-auto mt-4 p-5 rounded-xl bg-cyber-dark/80 border border-red-500/30 space-y-4">
-                      <div className="flex items-center justify-between border-b border-cyber-border pb-3">
-                        <h4 className="text-sm font-bold text-red-300 flex items-center gap-2 font-mono">
-                          <XCircle className="w-4 h-4 text-red-400" />
-                          Incorrect Questions Review ({wrongQuestions.length} Wrong)
-                        </h4>
-                        <span className="text-xs font-mono text-slate-400">
-                          Total Marks: {quizResult.score}/{quizResult.total_questions}
-                        </span>
-                      </div>
-                      <div className="space-y-3">
-                        {wrongQuestions.map((item, idx) => {
-                          const yourAnswer =
-                            item.selected_option_index !== null &&
-                            item.selected_option_index !== undefined
-                              ? item.options[item.selected_option_index]
-                              : 'No answer selected';
-                          const correctAnswer = item.options[item.correct_option_index];
-                          return (
-                            <div
-                              key={item.question_id}
-                              className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2 text-xs"
-                            >
-                              <div className="font-semibold text-slate-100">
-                                {idx + 1}. {item.question_text}
-                              </div>
-                              <div className="flex items-start gap-2 text-red-300 font-mono">
-                                <XCircle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
-                                <span>
-                                  Your Answer: <span className="line-through opacity-90">{yourAnswer}</span>
-                                </span>
-                              </div>
-                              <div className="flex items-start gap-2 text-emerald-300 font-mono font-bold">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                                <span>Correct Answer: {correctAnswer}</span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })()}
+                {/* Score-only Summary (Correct answers are hidden to prevent sharing) */}
+                {quizResult.score === quizResult.total_questions && (
+                  <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-center gap-2 max-w-lg mx-auto">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>Perfect Score! All {quizResult.total_questions} answers were correct.</span>
+                  </div>
+                )}
 
                 {/* If next event is unlocked notice */}
                 {quizResult.passed && (
@@ -353,15 +304,10 @@ export const QuizzesPage: React.FC = () => {
                     View All Quizzes
                   </button>
                   {quizResult.score < quizResult.total_questions && (
-                    <button
-                      onClick={() => {
-                        setQuizResult(null);
-                        setSelectedAnswers({});
-                      }}
-                      className="px-5 py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-mono uppercase font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" /> Retake & Boost XP
-                    </button>
+                    <div className="px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-mono flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Next retake available in 24 hours</span>
+                    </div>
                   )}
                 </div>
               </div>
@@ -554,6 +500,14 @@ export const QuizzesPage: React.FC = () => {
                           quiz.xp_earned >= quiz.xp_reward ? (
                             <div className="w-full py-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold flex items-center justify-center gap-1.5">
                               <CheckCircle2 className="w-4 h-4" /> Max XP Achieved (+{quiz.xp_earned} XP)
+                            </div>
+                          ) : (quiz.retake_cooldown_seconds || 0) > 0 ? (
+                            <div className="w-full py-2.5 px-3 rounded-lg bg-slate-900/90 border border-amber-500/30 text-amber-300 text-xs font-mono font-bold flex items-center justify-center gap-1.5 text-center">
+                              <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                              <span>
+                                Retake in {Math.floor((quiz.retake_cooldown_seconds || 0) / 3600)}h{' '}
+                                {Math.floor(((quiz.retake_cooldown_seconds || 0) % 3600) / 60)}m (24h cooldown)
+                              </span>
                             </div>
                           ) : (
                             <button

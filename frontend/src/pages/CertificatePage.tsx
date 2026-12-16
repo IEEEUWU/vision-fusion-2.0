@@ -3,10 +3,8 @@ import { Navbar } from '../components/common/Navbar';
 import { Footer } from '../components/common/Footer';
 import { useAuth } from '../contexts/AuthContext';
 import { certificateService, type CertificateStatus } from '../services/certificateService';
-import confetti from 'canvas-confetti';
 import {
   Award,
-  Download,
   CheckCircle2,
   Lock,
   Sparkles,
@@ -21,7 +19,6 @@ export const CertificatePage: React.FC = () => {
   const { user } = useAuth();
   const [status, setStatus] = useState<CertificateStatus | null>(null);
   const [loading, setLoading] = useState(true);
-  const [downloading, setDownloading] = useState(false);
 
   const fetchStatus = async () => {
     try {
@@ -37,33 +34,6 @@ export const CertificatePage: React.FC = () => {
   useEffect(() => {
     fetchStatus();
   }, []);
-
-  const handleDownload = async () => {
-    setDownloading(true);
-    try {
-      const blob = await certificateService.downloadPdf();
-      
-      confetti({
-        particleCount: 90,
-        spread: 60,
-        origin: { y: 0.7 },
-        colors: ['#00f0ff', '#a855f7', '#10b981', '#f59e0b']
-      });
-
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `VisionFusion_Certificate_${user?.full_name?.replace(/\s+/g, '_') || 'Student'}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode?.removeChild(link);
-      window.URL.revokeObjectURL(url);
-    } catch (err) {
-      alert('Failed to download certificate. Ensure you have achieved at least 70% XP (280+ XP).');
-    } finally {
-      setDownloading(false);
-    }
-  };
 
   if (!user) return null;
 
@@ -212,7 +182,7 @@ export const CertificatePage: React.FC = () => {
                       Congratulations! You have qualified for certification.
                     </div>
                     <p className="text-[11px] text-slate-300 font-sans">
-                      Your cryptographic IEEE Certificate is ready for immediate download.
+                      Your qualification is recorded! Official certificate PDF downloads will open once the final certificate template is released after the event series concludes.
                     </p>
                   </div>
                 ) : (
@@ -230,19 +200,12 @@ export const CertificatePage: React.FC = () => {
                 {/* Action Button */}
                 {status.is_eligible ? (
                   <button
-                    onClick={handleDownload}
-                    disabled={downloading}
-                    className="w-full cyber-btn-primary py-3.5 text-xs font-mono uppercase font-bold flex items-center justify-center gap-2 shadow-glow-cyan"
+                    type="button"
+                    disabled
+                    className="w-full py-3.5 px-4 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-emerald-300 text-xs font-mono uppercase font-bold flex items-center justify-center gap-2 opacity-90 cursor-not-allowed"
                   >
-                    {downloading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" /> Generating PDF...
-                      </>
-                    ) : (
-                      <>
-                        <Download className="w-4 h-4" /> Download Official PDF Certificate
-                      </>
-                    )}
+                    <Lock className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>Qualified • Certificate Download Opening Soon</span>
                   </button>
                 ) : (
                   <div className="space-y-2">

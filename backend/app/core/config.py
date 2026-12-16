@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     # Gamification (4 Events x 100 XP = 400 XP total; Certificate at >= 280 XP)
     TOTAL_POSSIBLE_XP: int = 400
     CERTIFICATE_THRESHOLD_PERCENT: float = 70.0
+    CERTIFICATE_DOWNLOAD_ENABLED: bool = False
 
     # Email / SMTP (for Forgot Password OTP)
     SMTP_HOST: str = "smtp.gmail.com"

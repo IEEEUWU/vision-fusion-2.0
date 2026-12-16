@@ -67,6 +67,8 @@ class QuizSummary(BaseModel):
     xp_earned: int = 0
     is_locked: bool = False
     lock_reason: Optional[str] = None
+    retake_available_at: Optional[datetime] = None
+    retake_cooldown_seconds: int = 0
 
 
 # Detailed Quiz View with Questions

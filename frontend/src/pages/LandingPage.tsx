@@ -17,7 +17,10 @@ import {
   ArrowRight,
   Calendar,
   Terminal,
-  BookOpen
+  BookOpen,
+  Video,
+  MapPin,
+  ExternalLink
 } from 'lucide-react';
 
 export const LandingPage: React.FC = () => {
@@ -335,9 +338,35 @@ export const LandingPage: React.FC = () => {
                     {session.description}
                   </p>
                 </div>
-                <div className={`pt-3 border-t font-mono flex items-center justify-between ${session.is_featured ? 'border-amber-500/30 text-xs md:text-sm text-amber-200/90' : 'border-cyber-border text-[11px] text-slate-400'}`}>
-                  <span>{session.session_date.startsWith('2099-') ? 'Date: To Be Announced' : session.session_date}</span>
-                  <span>{session.session_date.startsWith('2099-') ? 'Time: TBA' : session.start_time.slice(0, 5)}</span>
+                <div className={`pt-3 border-t font-mono space-y-2 ${session.is_featured ? 'border-amber-500/30 text-xs md:text-sm text-amber-200/90' : 'border-cyber-border text-[11px] text-slate-400'}`}>
+                  <div className="flex items-center justify-between">
+                    <span>{session.session_date.startsWith('2099-') ? 'Date: To Be Announced' : session.session_date}</span>
+                    <span>{session.session_date.startsWith('2099-') ? 'Time: TBA' : `${session.start_time.slice(0, 5)} - ${session.end_time.slice(0, 5)}`}</span>
+                  </div>
+                  {session.session_type === 'ONLINE' ? (
+                    session.meeting_url ? (
+                      <a
+                        href={session.meeting_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-cyan-300 hover:text-cyan-200 font-bold underline underline-offset-2"
+                      >
+                        <Video className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                        <span>Join Google Meet</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                    ) : (
+                      <div className="flex items-center gap-1.5 text-slate-400">
+                        <Video className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                        <span>Meeting Link TBA</span>
+                      </div>
+                    )
+                  ) : (
+                    <div className="flex items-center gap-1.5 text-slate-400 truncate">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span className="truncate">{session.venue || 'Venue: To Be Announced'}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

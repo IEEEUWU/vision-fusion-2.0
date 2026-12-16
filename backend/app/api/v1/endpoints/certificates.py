@@ -94,6 +94,12 @@ def download_certificate(
     """
     Download official IEEE Vision Fusion 2.0 Certificate as high-res PDF.
     """
+    if not settings.CERTIFICATE_DOWNLOAD_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Official certificate downloads are not open yet. Your qualification is saved and downloads will open after the event series concludes."
+        )
+
     threshold_xp = int((settings.CERTIFICATE_THRESHOLD_PERCENT / 100.0) * settings.TOTAL_POSSIBLE_XP)
     if current_user.total_xp < threshold_xp:
         raise HTTPException(

@@ -1,6 +1,6 @@
 import pytest
 import uuid
-from datetime import date, time
+from datetime import date, time, datetime, timedelta, timezone
 from fastapi.testclient import TestClient
 from app.main import app
 from app.db.session import SessionLocal
@@ -121,7 +121,22 @@ def test_quiz_submission_and_xp_award(client, unlocked_quiz_session):
     assert res1["xp_awarded"] == first_xp
     assert res1["new_total_xp"] == base_xp + first_xp
 
-    # Attempt 2: Try again / Retake with 100% correct answers -> should award incremental XP
+    # Immediate retake must be blocked by 24-hour cooldown (429 Too Many Requests)
+    blocked_res = client.post(
+        f"/api/v1/quizzes/{quiz_id}/submit",
+        json={"answers": correct_answers},
+        headers=headers
+    )
+    assert blocked_res.status_code == 429
+
+    # Backdate previous attempt by 25 hours so 24-hour cooldown has elapsed
+    db = SessionLocal()
+    prev_att = db.query(QuizAttempt).filter(QuizAttempt.quiz_id == quiz_id).order_by(QuizAttempt.completed_at.desc()).first()
+    prev_att.completed_at = datetime.now(timezone.utc) - timedelta(hours=25)
+    db.commit()
+    db.close()
+
+    # Attempt 2: Try again / Retake after 24h with 100% correct answers -> should award incremental XP
     sub2_res = client.post(
         f"/api/v1/quizzes/{quiz_id}/submit",
         json={"answers": correct_answers},
@@ -135,6 +150,13 @@ def test_quiz_submission_and_xp_award(client, unlocked_quiz_session):
     expected_delta_xp = quiz_xp - first_xp  # 70 - 35 = 35 XP
     assert res2["xp_awarded"] == expected_delta_xp
     assert res2["new_total_xp"] == base_xp + quiz_xp
+
+    # Backdate again by 25 hours for Attempt 3
+    db = SessionLocal()
+    prev_att2 = db.query(QuizAttempt).filter(QuizAttempt.quiz_id == quiz_id).order_by(QuizAttempt.completed_at.desc()).first()
+    prev_att2.completed_at = datetime.now(timezone.utc) - timedelta(hours=25)
+    db.commit()
+    db.close()
 
     # Attempt 3: Retake again with 100% -> no additional XP because max is reached
     sub3_res = client.post(

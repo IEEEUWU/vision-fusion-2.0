@@ -51,9 +51,7 @@ def test_certificate_eligibility_and_pdf_generation(client):
     assert claim_res.status_code == 200
     assert "VF2-2026-" in claim_res.json()["certificate_id"]
 
-    # 6. Download PDF Certificate
+    # 6. Download PDF Certificate is locked until CERTIFICATE_DOWNLOAD_ENABLED is turned on
     dl_res2 = client.get("/api/v1/certificates/download", headers=headers)
-    assert dl_res2.status_code == 200
-    assert dl_res2.headers["content-type"] == "application/pdf"
-    assert len(dl_res2.content) > 1000  # Valid binary PDF bytes
+    assert dl_res2.status_code == 403
 

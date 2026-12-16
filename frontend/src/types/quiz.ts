@@ -21,6 +21,8 @@ export interface QuizSummary {
   xp_earned: number;
   is_locked?: boolean;
   lock_reason?: string | null;
+  retake_available_at?: string | null;
+  retake_cooldown_seconds?: number;
 }
 
 export interface QuizDetail extends QuizSummary {

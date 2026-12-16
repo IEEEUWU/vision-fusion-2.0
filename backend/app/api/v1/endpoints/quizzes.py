@@ -1,5 +1,5 @@
-from typing import List, Optional
-from datetime import datetime, timezone
+from typing import List, Optional, Tuple
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -26,6 +26,23 @@ from app.core.gamification_config import calculate_character_stage, is_session_s
 from app.core.config import settings
 
 router = APIRouter()
+
+RETAKE_COOLDOWN_HOURS = 24
+
+
+def _get_retake_cooldown(latest_attempt: Optional[QuizAttempt]) -> Tuple[bool, Optional[datetime], int]:
+    """Return (is_in_cooldown, retake_available_at, remaining_seconds) for a 24h retake limit."""
+    if not latest_attempt or not latest_attempt.completed_at:
+        return False, None, 0
+    completed_at = latest_attempt.completed_at
+    if completed_at.tzinfo is None:
+        completed_at = completed_at.replace(tzinfo=timezone.utc)
+    next_allowed = completed_at + timedelta(hours=RETAKE_COOLDOWN_HOURS)
+    now = datetime.now(timezone.utc)
+    if now < next_allowed:
+        remaining = int((next_allowed - now).total_seconds())
+        return True, next_allowed, max(1, remaining)
+    return False, None, 0
 
 
 def _get_quiz_lock_status(
@@ -105,10 +122,26 @@ def get_quizzes(
             if att.quiz_id not in user_attempts:
                 user_attempts[att.quiz_id] = att
 
+    latest_attempts = {}
+    if current_user:
+        ordered_latest = (
+            db.query(QuizAttempt)
+            .filter(QuizAttempt.user_id == current_user.id)
+            .order_by(QuizAttempt.completed_at.desc())
+            .all()
+        )
+        for att in ordered_latest:
+            if att.quiz_id not in latest_attempts:
+                latest_attempts[att.quiz_id] = att
+
     results = []
     for q in quizzes:
         q_count = db.query(Question).filter(Question.quiz_id == q.id).count()
         att = user_attempts.get(q.id)
+        latest_att = latest_attempts.get(q.id)
+        _, retake_available_at, cooldown_secs = (
+            _get_retake_cooldown(latest_att) if q.allow_retakes else (False, None, 0)
+        )
         is_locked, lock_reason = _get_quiz_lock_status(
             db, q, current_user, sessions_map=sessions_map, attended_session_ids=attended_session_ids
         )
@@ -128,6 +161,8 @@ def get_quizzes(
             "xp_earned": att.xp_awarded if att else 0,
             "is_locked": is_locked,
             "lock_reason": lock_reason,
+            "retake_available_at": retake_available_at,
+            "retake_cooldown_seconds": cooldown_secs,
         })
 
     return results
@@ -165,6 +200,7 @@ def get_quiz_detail(
     )
 
     att = None
+    latest_att = None
     if current_user:
         att = (
             db.query(QuizAttempt)
@@ -172,6 +208,16 @@ def get_quiz_detail(
             .order_by(QuizAttempt.xp_awarded.desc(), QuizAttempt.score.desc())
             .first()
         )
+        latest_att = (
+            db.query(QuizAttempt)
+            .filter(QuizAttempt.user_id == current_user.id, QuizAttempt.quiz_id == quiz_id)
+            .order_by(QuizAttempt.completed_at.desc())
+            .first()
+        )
+
+    _, retake_available_at, cooldown_secs = (
+        _get_retake_cooldown(latest_att) if quiz.allow_retakes else (False, None, 0)
+    )
 
     question_reads = [
         QuestionRead(
@@ -197,6 +243,8 @@ def get_quiz_detail(
         "user_percentage": att.percentage if att else None,
         "has_passed": att.passed if att else False,
         "xp_earned": att.xp_awarded if att else 0,
+        "retake_available_at": retake_available_at,
+        "retake_cooldown_seconds": cooldown_secs,
         "questions": question_reads,
     }
 
@@ -233,10 +281,11 @@ def submit_quiz(
             detail=lock_reason or "This quiz is currently locked."
         )
 
-    # Check if student already completed this quiz (if retakes prohibited)
+    # Check if student already completed this quiz (retakes prohibited or 24-hour cooldown active)
     existing_attempt = (
         db.query(QuizAttempt)
         .filter(QuizAttempt.user_id == current_user.id, QuizAttempt.quiz_id == quiz_id)
+        .order_by(QuizAttempt.completed_at.desc())
         .first()
     )
 
@@ -245,6 +294,16 @@ def submit_quiz(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"You have already completed '{quiz.title}'. Retakes are not allowed."
         )
+
+    if existing_attempt and quiz.allow_retakes:
+        in_cooldown, _, remaining_secs = _get_retake_cooldown(existing_attempt)
+        if in_cooldown:
+            hours = remaining_secs // 3600
+            mins = (remaining_secs % 3600) // 60
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Retake cooldown active. You can retake '{quiz.title}' in {hours}h {mins}m (once per 24 hours)."
+            )
 
     # Load all questions to grade on server
     questions = (
@@ -379,6 +438,6 @@ def submit_quiz(
         "is_certificate_eligible": user_stage_info["is_certificate_eligible"],
         "message": message,
         "attempt_id": attempt.id,
-        "question_results": question_results,
+        "question_results": [],
     }
 
