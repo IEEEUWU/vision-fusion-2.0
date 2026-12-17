@@ -17,7 +17,7 @@ router = APIRouter()
 
 @router.get("", response_model=LeaderboardResponse)
 def get_leaderboard(
-    limit: int = Query(50, ge=1, le=200),
+    limit: int = Query(1000, ge=1, le=5000),
     search: Optional[str] = Query(None, max_length=100),
     stage: Optional[str] = Query(None, max_length=50),
     db: Session = Depends(get_db),

@@ -75,7 +75,7 @@ def list_students(
     search: Optional[str] = Query(None, max_length=100),
     stage: Optional[str] = Query(None, max_length=50),
     skip: int = Query(0, ge=0),
-    limit: int = Query(50, ge=1, le=200),
+    limit: int = Query(500, ge=1, le=5000),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_admin),
 ):

@@ -141,7 +141,7 @@ export const AdminDashboardPage: React.FC = () => {
         adminService.getUsers({
           search: searchTerm.trim() || undefined,
           stage: stageFilter !== 'all' ? stageFilter : undefined,
-          limit: 200,
+          limit: 2000,
         }),
         adminService.getSessions(),
       ]);

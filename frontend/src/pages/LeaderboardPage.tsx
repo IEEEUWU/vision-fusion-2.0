@@ -55,7 +55,7 @@ export const LeaderboardPage: React.FC = () => {
 
       try {
         const res = await leaderboardService.getLeaderboard({
-          limit: 100,
+          limit: 2000,
           search: searchTerm.trim() || undefined,
           stage: stageFilter !== 'all' ? stageFilter : undefined,
         });
