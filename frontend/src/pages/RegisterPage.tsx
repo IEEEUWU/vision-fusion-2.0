@@ -70,18 +70,15 @@ export const RegisterPage: React.FC = () => {
       <div className="w-full max-w-lg relative z-10">
         {/* Header Logo */}
         <div className="text-center mb-6">
-          <Link to="/" className="inline-flex items-center space-x-3 group">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center font-bold text-slate-950 font-mono text-xl shadow-glow-cyan group-hover:scale-105 transition-transform">
-              VF2
-            </div>
-            <div className="text-left">
-              <span className="font-extrabold text-xl tracking-wider cyber-gradient-text uppercase font-display block">
-                Vision Fusion 2.0
-              </span>
-              <span className="text-xs text-slate-400 font-mono block">
-                Tech Career Week • IEEE IAS & WIE UWU
-              </span>
-            </div>
+          <Link to="/" className="inline-flex flex-col items-center group">
+            <img
+              src="/images/logos/vision-fusion-logo.png"
+              alt="Vision Fusion 2.0 – Tech Career Week 2026"
+              className="h-14 w-auto object-contain group-hover:scale-105 transition-transform drop-shadow-[0_0_16px_rgba(0,240,255,0.3)]"
+            />
+            <span className="text-xs text-slate-400 font-mono block mt-2">
+              Tech Career Week • IEEE IAS & WIE UWU
+            </span>
           </Link>
           <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-100">
             Student Operative Registration

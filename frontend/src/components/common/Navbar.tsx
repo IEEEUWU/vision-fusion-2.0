@@ -46,17 +46,14 @@ export const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
         {/* Brand Logo & Name */}
         <Link to="/" className="flex items-center space-x-2.5 group shrink-0">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center font-bold text-slate-950 font-mono shadow-glow-cyan group-hover:scale-105 transition-transform">
-            VF2
-          </div>
-          <div className="flex flex-col">
-            <span className="font-extrabold text-sm sm:text-base xl:text-lg tracking-wider cyber-gradient-text uppercase font-display leading-tight whitespace-nowrap">
-              Vision Fusion 2.0
-            </span>
-            <span className="text-[10px] text-slate-400 font-mono hidden xl:block whitespace-nowrap">
-              IEEE IAS &amp; WIE • Uva Wellassa University
-            </span>
-          </div>
+          <img
+            src="/images/logos/vision-fusion-logo.png"
+            alt="Vision Fusion 2.0"
+            className="h-9 sm:h-10 w-auto object-contain group-hover:scale-105 transition-transform drop-shadow-[0_0_12px_rgba(0,240,255,0.3)]"
+          />
+          <span className="text-[10px] text-slate-400 font-mono hidden xl:block whitespace-nowrap border-l border-cyber-border pl-2.5">
+            IEEE IAS &amp; WIE • UWU
+          </span>
         </Link>
 
         {/* Desktop Navigation Links */}

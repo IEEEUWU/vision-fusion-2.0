@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Shield, Sparkles } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
@@ -8,25 +7,31 @@ export const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
         {/* Col 1: Brand & Affiliation */}
         <div className="space-y-3 md:col-span-2">
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center font-bold text-slate-950 font-mono text-sm shadow-glow-cyan">
-              VF2
-            </div>
-            <span className="font-bold text-slate-100 uppercase tracking-wider font-display text-sm">
-              Vision Fusion 2.0 – Tech Career Week
-            </span>
+          <div className="flex items-center space-x-3">
+            <img
+              src="/images/logos/vision-fusion-logo.png"
+              alt="Vision Fusion 2.0 – Tech Career Week 2026"
+              className="h-10 w-auto object-contain"
+            />
           </div>
           <p className="text-slate-400 text-xs leading-relaxed max-w-md font-sans">
             A gamified technology career development platform organized by IEEE IAS Student Branch Chapter and IEEE WIE Student Branch Affinity Group of Uva Wellassa University.
           </p>
-          <div className="flex items-center gap-3 text-[11px] text-slate-500">
-            <span className="flex items-center gap-1 text-cyan-400">
-              <Shield className="w-3.5 h-3.5" /> IEEE IAS UWU
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-1 text-purple-400">
-              <Sparkles className="w-3.5 h-3.5" /> IEEE WIE UWU
-            </span>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="bg-white/95 px-3 py-1.5 rounded-lg border border-cyan-500/30">
+              <img
+                src="/images/logos/ias-uwu-logo.png"
+                alt="IEEE IAS UWU"
+                className="h-8 w-auto object-contain"
+              />
+            </div>
+            <div className="bg-white/95 px-3 py-1.5 rounded-lg border border-purple-500/30">
+              <img
+                src="/images/logos/wie-uwu-logo.png"
+                alt="IEEE WIE UWU"
+                className="h-8 w-auto object-contain"
+              />
+            </div>
           </div>
         </div>
 

@@ -73,6 +73,14 @@ export const LandingPage: React.FC = () => {
 
             {/* Hero Text Content */}
             <div className="relative z-10 max-w-4xl mx-auto">
+              <div className="mb-5 flex justify-center">
+                <img
+                  src="/images/logos/vision-fusion-logo.png"
+                  alt="Vision Fusion 2.0 – Tech Career Week 2026"
+                  className="h-14 sm:h-16 md:h-20 w-auto object-contain drop-shadow-[0_0_24px_rgba(0,240,255,0.35)]"
+                />
+              </div>
+
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-cyan-400/40 text-cyan-300 text-xs font-mono uppercase tracking-wider mb-6 shadow-[0_0_20px_rgba(0,240,255,0.25)] backdrop-blur-md">
                 <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-pulse" /> IEEE IAS & WIE UWU • Tech Career Week 2026
               </div>
@@ -381,27 +389,23 @@ export const LandingPage: React.FC = () => {
             <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-6">
               Organized with Pride By
             </h3>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-8 md:gap-16">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-mono font-bold">
-                  IAS
-                </div>
-                <div className="text-left">
-                  <div className="font-bold text-slate-100 text-sm">IEEE IAS UWU</div>
-                  <div className="text-xs text-slate-400 font-mono">Industry Applications Society</div>
-                </div>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 md:gap-12">
+              <div className="bg-white/95 px-5 py-3 rounded-xl shadow-[0_0_20px_rgba(0,240,255,0.12)] border border-cyan-500/30 flex items-center justify-center">
+                <img
+                  src="/images/logos/ias-uwu-logo.png"
+                  alt="IEEE IAS Student Branch Chapter - Uva Wellassa University"
+                  className="h-12 sm:h-14 w-auto object-contain"
+                />
               </div>
 
-              <div className="hidden sm:block w-px h-10 bg-cyber-border" />
+              <div className="hidden sm:block w-px h-12 bg-cyber-border" />
 
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 font-mono font-bold">
-                  WIE
-                </div>
-                <div className="text-left">
-                  <div className="font-bold text-slate-100 text-sm">IEEE WIE UWU</div>
-                  <div className="text-xs text-slate-400 font-mono">Women in Engineering Affinity Group</div>
-                </div>
+              <div className="bg-white/95 px-5 py-3 rounded-xl shadow-[0_0_20px_rgba(168,85,247,0.12)] border border-purple-500/30 flex items-center justify-center">
+                <img
+                  src="/images/logos/wie-uwu-logo.png"
+                  alt="IEEE WIE Affinity Group - Uva Wellassa University"
+                  className="h-12 sm:h-14 w-auto object-contain"
+                />
               </div>
             </div>
           </div>
